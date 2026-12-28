@@ -15,6 +15,7 @@ func _ready() -> void:
 	_sleeping_bays()
 	_service_equipment()
 	_cabin_fittings()
+	_transit()
 	_build_batches(self)
 	batches.clear()
 	_hatch()
@@ -147,12 +148,11 @@ func _service_equipment() -> void:
 	stencil("CREW QUARTERS    /    01", Vector3(0, 2.61, -2.48), 0, 0.0028)
 	plate(Vector3(2.746,1.79,0.53), Vector3(0.025,0.025,0.65), "lamp")
 	plate(Vector3(0.57,2.31,2.35), Vector3(0.14,0.027,0.025), "signal")
-	stencil("EVA  /  KIT", Vector3(2.73, 1.89, 0.52), -PI/2, 0.00165)
+	stencil("EMERGENCY  /  01", Vector3(2.73, 1.89, 0.52), -PI/2, 0.00165)
 	for j in 5:
 		plate(Vector3(2.77, 0.19+j*0.17, 1.76), Vector3(0.032,0.125,0.76), "plating")
 		plate(Vector3(2.744, 0.21+j*0.17, 1.76), Vector3(0.032,0.025,0.22), "alloy")
 	plate(Vector3(3.315,1.42,-1.24), Vector3(0.016,0.47,0.86), "seal")
-	stencil("ATMOS   /   071 kPa\nREACTOR   OFFLINE",Vector3(3.298,1.45,-1.24),-PI/2,0.00135)
 	for i in 6:
 		plate(Vector3(3.298,1.25,-1.51+i*0.09), Vector3(0.02,0.023,0.068), "signal" if i < 4 else "amber")
 	plate(Vector3(2.96,1.025,-1.24), Vector3(0.47,0.05,0.88), "plating")
@@ -212,6 +212,28 @@ func _cabin_fittings() -> void:
 	plate(Vector3(-0.31,0.89,-1.21), Vector3(0.058,0.002,0.12), "lamp")
 	for i in 4:
 		plate(Vector3(0.33,0.88,-1.21+i*0.022), Vector3(0.11,0.006,0.009), "seal")
+
+
+func _transit() -> void:
+	# Continue the cabin deck and ribs to the existing corridor boundary.
+	for i in 4:
+		var z := 2.92+i*.605
+		plate(Vector3(0,.01,z),Vector3(.92,.018,.59),"seal")
+		for j in 8:
+			plate(Vector3(0,.023,z-.26+j*.074),Vector3(.86,.014,.036),"plating")
+		for side in [-1,1]:
+			plate(Vector3(side*.76,1.35,z),Vector3(.065,2.7,.086),"plating")
+			plate(Vector3(side*.68,2.58,z),Vector3(.09,.57,.09),"alloy", -side*.7)
+			plate(Vector3(side*.738,.38,z),Vector3(.049,.034,.34),"signal")
+			plate(Vector3(side*.5,.012,z),Vector3(.045,.019,.31),"amber")
+	plate(Vector3(0,1.36,5.06),Vector3(1.39,2.56,.066),"seal")
+	for side in [-1,1]:
+		plate(Vector3(side*.33,1.23,5.01),Vector3(.632,2.19,.061),"plating")
+		for j in 4:
+			plate(Vector3(side*.35,.32+j*.095,4.97),Vector3(.39,.043,.032),"seal")
+	plate(Vector3(0,1.56,4.95),Vector3(1.08,.32,.038),"seal")
+	stencil("TRANSIT   /   A",Vector3(0,1.56,4.919),PI,.00197)
+	plate(Vector3(0,2.51,4.97),Vector3(.77,.043,.031),"lamp")
 
 
 func _hatch() -> void:
