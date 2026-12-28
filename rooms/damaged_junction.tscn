@@ -1,0 +1,228 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/panel_fault.gd" id="fault"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.19,0.22,0.23,1)
+metallic = 0.46
+roughness = 0.66
+
+[sub_resource type="StandardMaterial3D" id="char"]
+albedo_color = Color(0.046,0.042,0.039,1)
+metallic = 0.07
+roughness = 0.66
+
+[sub_resource type="StandardMaterial3D" id="wire"]
+albedo_color = Color(0.35,0.13,0.055,1)
+metallic = 0.46
+roughness = 0.66
+
+[sub_resource type="StandardMaterial3D" id="copper"]
+albedo_color = Color(0.68,0.36,0.16,1)
+metallic = 0.46
+roughness = 0.66
+
+[sub_resource type="StandardMaterial3D" id="edge"]
+albedo_color = Color(0.42,0.44,0.42,1)
+metallic = 0.46
+roughness = 0.66
+
+[sub_resource type="Shader" id="scorch"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled;
+void fragment() {
+    vec2 p = (UV - 0.5)*2.0;
+    float a = atan(p.y,p.x);
+    float r = length(p)*(1.0 + 0.09*sin(9.0*a)+0.055*sin(23.0*a));
+    ALBEDO = vec3(0.028,0.022,0.019);
+    ALPHA = 0.79*(1.0-smoothstep(0.48,0.99,r));
+}"
+
+[sub_resource type="ShaderMaterial" id="Soot"]
+shader = SubResource("scorch")
+
+[sub_resource type="QuadMesh" id="SootMark"]
+size = Vector2(1.36,1.04)
+material = SubResource("Soot")
+
+[sub_resource type="BoxMesh" id="Block"]
+size = Vector3(1,1,1)
+
+[sub_resource type="CylinderMesh" id="Cable"]
+top_radius = 0.01
+bottom_radius = 0.01
+height = 1.0
+radial_segments = 8
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="ember"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="Gradient" id="Cooling"]
+offsets = PackedFloat32Array(0,0.28,0.82,1)
+colors = PackedColorArray(1,0.99,0.80,1,1,0.73,0.27,1,0.99,0.29,0.07,1,0.32,0.06,0.014,1)
+
+[sub_resource type="BoxMesh" id="Streak"]
+material = SubResource("ember")
+size = Vector3(0.009,0.052,0.009)
+
+[node name="DamagedJunction" type="Node3D"]
+script = ExtResource("fault")
+
+[node name="ScorchedPaint" type="MeshInstance3D" parent="."]
+mesh = SubResource("SootMark")
+
+[node name="Housing" type="MeshInstance3D" parent="."]
+position = Vector3(0,0,0.05)
+rotation = Vector3(0,0,0)
+scale = Vector3(0.72,0.48,0.09)
+mesh = SubResource("Block")
+material_override = SubResource("steel")
+
+[node name="BurnedInterior" type="MeshInstance3D" parent="."]
+position = Vector3(0,0,0.104)
+rotation = Vector3(0,0,0)
+scale = Vector3(0.65,0.41,0.035)
+mesh = SubResource("Block")
+material_override = SubResource("char")
+
+[node name="Fuse0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.24,0.13,0.14)
+rotation = Vector3(0,0,0)
+scale = Vector3(0.067,0.09,0.055)
+mesh = SubResource("Block")
+material_override = SubResource("edge")
+
+[node name="Fuse1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.12,0.13,0.14)
+rotation = Vector3(0,0,0)
+scale = Vector3(0.067,0.09,0.055)
+mesh = SubResource("Block")
+material_override = SubResource("edge")
+
+[node name="Fuse2" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.13,0.14)
+rotation = Vector3(0,0,0)
+scale = Vector3(0.067,0.09,0.055)
+mesh = SubResource("Block")
+material_override = SubResource("edge")
+
+[node name="Fuse3" type="MeshInstance3D" parent="."]
+position = Vector3(0.12,0.13,0.14)
+rotation = Vector3(0,0,0)
+scale = Vector3(0.067,0.09,0.055)
+mesh = SubResource("Block")
+material_override = SubResource("edge")
+
+[node name="LooseCover" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18,-0.26,0.17)
+rotation = Vector3(-0.62,0,-0.22)
+scale = Vector3(0.48,0.22,0.035)
+mesh = SubResource("Block")
+material_override = SubResource("steel")
+
+[node name="BentLouvre0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.18,-0.25,0.206)
+rotation = Vector3(-0.6,0,-0.22)
+scale = Vector3(0.026,0.12,0.021)
+mesh = SubResource("Block")
+material_override = SubResource("char")
+
+[node name="BentLouvre1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.102,-0.25,0.206)
+rotation = Vector3(-0.6,0,-0.22)
+scale = Vector3(0.026,0.12,0.021)
+mesh = SubResource("Block")
+material_override = SubResource("char")
+
+[node name="BentLouvre2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.023999999999999994,-0.25,0.206)
+rotation = Vector3(-0.6,0,-0.22)
+scale = Vector3(0.026,0.12,0.021)
+mesh = SubResource("Block")
+material_override = SubResource("char")
+
+[node name="BrokenFeed1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.135,0.060000000000000005,0.185)
+rotation = Vector3(0.2065411302953718,0,2.930499320367047)
+rotation_order = 2
+scale = Vector3(1,0.14628738838327793,1)
+mesh = SubResource("Cable")
+material_override = SubResource("wire")
+
+[node name="BrokenFeed2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11199999999999999,-0.049999999999999996,0.22)
+rotation = Vector3(0.34776673754655524,0,-2.3818298987140225)
+rotation_order = 2
+scale = Vector3(1,0.11737120600896966,1)
+mesh = SubResource("Cable")
+material_override = SubResource("wire")
+
+[node name="BrokenFeed3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.028999999999999998,-0.075,0.25)
+rotation = Vector3(0.20777600399223015,0,-1.2490457723982544)
+rotation_order = 2
+scale = Vector3(1,0.09695359714832658,1)
+mesh = SubResource("Cable")
+material_override = SubResource("wire")
+
+[node name="BareStrand1" type="MeshInstance3D" parent="."]
+position = Vector3(0.0455,-0.0475,0.27)
+rotation = Vector3(0.30253793469737117,0,-1.1700028782196619)
+rotation_order = 2
+scale = Vector3(1,0.06712674578735364,1)
+mesh = SubResource("Cable")
+material_override = SubResource("copper")
+
+[node name="ReturnLead1" type="MeshInstance3D" parent="."]
+position = Vector3(0.18,0.085,0.185)
+rotation = Vector3(0.2705497629785729,0,-2.5535900500422257)
+rotation_order = 2
+scale = Vector3(1,0.11224972160321824,1)
+mesh = SubResource("Cable")
+material_override = SubResource("char")
+
+[node name="ReturnLead2" type="MeshInstance3D" parent="."]
+position = Vector3(0.185,-0.005000000000000001,0.23)
+rotation = Vector3(0.5276551672111474,0,2.6344941491974563)
+rotation_order = 2
+scale = Vector3(1,0.11916375287812984,1)
+mesh = SubResource("Cable")
+material_override = SubResource("char")
+
+[node name="ReturnLead3" type="MeshInstance3D" parent="."]
+position = Vector3(0.1275,-0.0475,0.27)
+rotation = Vector3(0.29767079240975625,0,1.4940244355251184)
+rotation_order = 2
+scale = Vector3(1,0.06819090848492929,1)
+mesh = SubResource("Cable")
+material_override = SubResource("char")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+position = Vector3(0.08,-0.04,0.28)
+emitting = false
+amount = 19
+lifetime = 0.58
+one_shot = true
+explosiveness = 0.94
+mesh = SubResource("Streak")
+direction = Vector3(-0.45,0.30,1)
+spread = 48.0
+gravity = Vector3(0,-5.2,0)
+initial_velocity_min = 0.64
+initial_velocity_max = 2.25
+scale_amount_min = 0.48
+scale_amount_max = 1.1
+particle_flag_align_y = true
+color_ramp = SubResource("Cooling")
+cast_shadow = 0
+
+[node name="ArcLight" type="OmniLight3D" parent="."]
+position = Vector3(0.08,-0.04,0.31)
+light_color = Color(1,0.64,0.32,1)
+light_energy = 0.0
+omni_range = 1.45
+
+[node name="Interval" type="Timer" parent="."]
+one_shot = true
