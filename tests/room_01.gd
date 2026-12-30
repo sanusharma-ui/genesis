@@ -38,6 +38,22 @@ func walk_to(pos: Vector3) -> void:
 	key(KEY_W,false)
 	check((pos-player.global_position).slide(Vector3.UP).length()<.08,"walk to %s from %s" % [pos,player.global_position])
 
+func walk_bridge() -> void:
+	var bridge: Node3D = room.get_node("CommandCenter")
+	await walk_to(Vector3(0, 0, 4.6))
+	await walk_to(bridge.get_node("EntryMarker").global_position)
+	await shot("bridge-entry")
+	# Pass the chair and table on the left, then approach the central pane.
+	for point in [Vector3(-1.6,0,3.4), Vector3(-1.6,0,-2.3), Vector3(0,0,-2.3), Vector3(0,0,-4.3)]:
+		await walk_to(bridge.to_global(point))
+	var player = room.player
+	check(player.test_move(player.global_transform, bridge.global_basis * Vector3.FORWARD),
+		"viewport blocks forward movement")
+	for point in [Vector3(0,0,-2.3), Vector3(1.6,0,-2.3), Vector3(1.6,0,3.4), Vector3(0,0,4.35)]:
+		await walk_to(bridge.to_global(point))
+	await walk_to(Vector3(0, 0, 4))
+	check(player.is_on_floor(), "return to transit on the same deck")
+
 func aim_at(id: String, pos: Vector3) -> void:
 	var player = room.player
 	var here: Vector3 = player.global_position
@@ -198,6 +214,7 @@ func run() -> void:
 	key(KEY_W,false)
 	check(bus.arrived,"walk into corridor")
 	check(gear.reserve<240,"mask consumption")
+	await walk_bridge()
 	bus.link = bus.Link.BLOWN
 	bus.advance(400,false)
 	check(bus.saturation==72 and bus.pressure==59,"hypoxia")

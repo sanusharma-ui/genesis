@@ -1,6 +1,8 @@
 # Room 01 · Crew Quarters
 
-Open the project with Godot 4.8 and press F5. The existing main scene is `res://rooms/room_01_crew_quarters.tscn`. This slice ends inside the short transit corridor. The main reactor remains offline.
+Open the project with Godot 4.8 and press F5. The existing main scene is `res://rooms/room_01_crew_quarters.tscn`. Room 01 objectives end inside the short transit corridor. Continue straight into the walkable Command Center blockout in `res://rooms/room_02_command_center.tscn`. The main reactor remains offline.
+
+The bridge uses the same player and inventory. Walk around either side of the chair and diagnostic table to reach the viewport. The stations are placeholders without interactions. The Room 01 test now walks both aisles, checks the viewport collision and returns to transit.
 
 ## Controls
 
