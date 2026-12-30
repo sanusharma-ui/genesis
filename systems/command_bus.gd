@@ -83,6 +83,8 @@ func objective() -> String:
 		return "Restore command bus   /   Orange breaker beside entrance"
 	if not scanned:
 		return "Run station scan at the central table"
+	if supplied(0)<MINIMUM[0]:
+		return "O₂ falling   /   Restore 15 kW to life support"
 	if not ready():
 		return "Balance emergency power at the central table"
 	if not transmitted:
@@ -150,11 +152,12 @@ func report(station: String) -> String:
 			if not scanned:
 				return "Station topology available. Run a sweep to locate faults.\n\n[Enter]   Scan six sectors"
 			var total: int = draft[0]+draft[1]+draft[2]
-			var text := "EMERGENCY   %d / %d kW      Reserve   %d kW\n" % [total,capacity,capacity-total]
+			var text := "%s   %d / %d kW     Reserve %d kW     •     Live → Plan" % [
+				"EMERGENCY" if faults[Fault.REACTOR] else "MAIN",total,capacity,capacity-total]
 			for i in 3:
 				text += "\n%s  %-20s   %2d → %2d kW     Min %2d    %s" % [
-					"›" if i==selected else " ",SYSTEMS[i],allocated[i],draft[i],MINIMUM[i],
-					"LOW" if draft[i]<MINIMUM[i] else "OK"]
+					"›" if i==selected else " ",SYSTEMS[i],supplied(i),draft[i],MINIMUM[i],
+					"LOW" if draft[i]<MINIMUM[i] else ("LIMIT" if i==0 and faults[Fault.RECYCLER] and draft[i]>15 else "OK")]
 			text += "\n\n[↑ ↓]  Select     [← →]  1 kW     [Enter]  Apply     [R]  Reset"
 			return text+"\n\n[Q]  Sector %02d    %s   /   "%[zone+1,ZONES[zone]]+zone_status(zone)
 		"nav":

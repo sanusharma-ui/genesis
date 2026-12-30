@@ -25,11 +25,19 @@ func circulating() -> bool:
 func can_release() -> bool:
 	return circulating() and sealed and equalizing and absf(pressure - TRANSIT_KPA) < 1 and oxygen >= 19
 
+func oxygen_shortfall() -> bool:
+	return command.online and command.supplied(0) < command.MINIMUM[0]
+
 func advance(dt: float, protected: bool) -> void:
+	command.advance(dt)
 	if circulating():
 		var target := TRANSIT_KPA if equalizing else 86.0
 		pressure = move_toward(pressure, target if sealed else 78.0, dt * 1.3)
-		oxygen = move_toward(oxygen, 20.8, dt * 0.46)
+		if oxygen_shortfall():
+			var deficit := 1.0-float(command.supplied(0))/command.MINIMUM[0]
+			oxygen = move_toward(oxygen,13.5,dt*.085*deficit)
+		else:
+			oxygen = move_toward(oxygen,20.8,dt*.46)
 	else:
 		# Mechanical reserve regulator prevents an unrecoverable vacuum.
 		var loss := 0.13 if link != Link.DAMAGED else 0.035
@@ -43,6 +51,8 @@ func warning() -> String:
 		return "V7 LEAK    /    BALANCE INHIBITED"
 	if saturation < 90:
 		return "HYPOXIA    /    [M] Seal mask"
+	if oxygen_shortfall():
+		return "O₂ FALLING   /   Restore 15 kW at diagnostics"
 	if not circulating():
 		return "AIR RETURN OFFLINE"
 	return "BALANCING" if equalizing and not can_release() else "AIR RETURN ACTIVE"

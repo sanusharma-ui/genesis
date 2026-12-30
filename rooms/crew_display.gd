@@ -104,9 +104,11 @@ func update(dt: float) -> void:
 	if notice_time <= 0:
 		room.status.text = "" if gear.items.has("wrist") else goal
 	var air := "%.1f kPa     O₂  %.1f%%" % [bus.pressure,bus.oxygen]
+	if bus.oxygen_shortfall() and mode=="":
+		room.status.text = air+"   /   "+bus.warning()
 	var power := "28 V" if bus.powered() else "OFFLINE"
 	var hatch := "OPEN" if bus.released else ("READY" if bus.can_release() else "LOCKED")
-	room.props.terminal.text = "01    /    UPS     •     "+air+"\nREACTOR   OFF     /     A1   "+power+"\n"+bus.warning()
+	room.props.terminal.text = "01    /    UPS     •     "+air+"\nREACTOR   "+("OFF" if bus.command.faults[bus.command.Fault.REACTOR] else "ONLINE")+"     /     A1   "+power+"\n"+bus.warning()
 	wrist.visible = gear.wrist and mode == ""
 	if wrist.visible:
 		var items := PackedStringArray()
