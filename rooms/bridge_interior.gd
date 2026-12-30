@@ -9,6 +9,8 @@ func _ready():
 	_deck()
 	_pressure_shell()
 	_viewport()
+	_lighting()
+	_furniture()
 	kit.bake()
 
 func _deck():
@@ -98,4 +100,70 @@ func _viewport():
 		if bay.name == "Forward":
 			for s in SIDES:
 				kit.part(Vector3(s*1.32,1.89,.155),Vector3(.085,2.12,.075),"graphite",.01,Vector3(0,0,s*.19))
+	kit.origin = Transform3D.IDENTITY
+
+func _pool(at: Vector3, color: Color, energy: float, reach: float):
+	var light := OmniLight3D.new()
+	light.position = at
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = reach
+	light.omni_attenuation = .74
+	$Lighting.add_child(light)
+
+func _lighting():
+	$Lighting/TableFill.light_energy = .86
+	$Lighting/TableFill.shadow_enabled = true
+	$Lighting/TableFill.shadow_bias = .04
+	for i in 7:
+		var z := i*1.4-4.28
+		kit.part(Vector3(0,3.36,z),Vector3(.94,1.36,.21),"graphite",.075,FLAT)
+		if i%2 == 1:
+			for j in 10:
+				kit.part(Vector3(0,3.23,z-.45+j*.1),Vector3(.72,.054,.07),"steel")
+			continue
+		kit.part(Vector3(0,3.2,z),Vector3(.58,1.23,.17),"steel",.065,FLAT)
+		kit.part(Vector3(0,3.11,z),Vector3(.46,1.12,.08),"rubber",.052,FLAT)
+		for s in SIDES:
+			kit.part(Vector3(s*.091,3.063,z),Vector3(.149,.97,.032),"white",.04,FLAT)
+		for j in 6:
+			kit.part(Vector3(0,3.034,z-.47+j*.188),Vector3(.43,.032,.039),"graphite")
+		_pool(Vector3(0,2.93,z),Color("ffce91"),1.32,3.8)
+	for s in SIDES:
+		_pool(Vector3(s*2.18,2.34,-4.2),Color("87cbff"),1.26,3.9)
+		for z in [-1.56,1.24,4.04]:
+			_pool(Vector3(s*3.55,2.6,z),Color("ff3a20"),.86,2.42)
+		_pool(Vector3(s*2.91,.39,-.3),Color("ffbc79"),.56,2.15)
+
+func _furniture():
+	for piece in $Furniture/CaptainChair.get_children():
+		if piece is MeshInstance3D:
+			piece.hide()
+	kit.origin = $Furniture/CaptainChair.transform
+	for row in [[.05,.81,"graphite"],[.106,.57,"steel"],[.25,.21,"titanium"],[.391,.38,"graphite"]]:
+		kit.part(Vector3(0,row[0],0),Vector3(row[1],row[1],.245 if row[0]==.25 else .087),row[2],.34,FLAT)
+	kit.part(Vector3(0,.51,0),Vector3(.65,.18,.66),"leather",.077)
+	kit.part(Vector3(0,.897,.251),Vector3(.584,.74,.168),"graphite",.102,Vector3(.14,0,0))
+	for j in 5:
+		kit.part(Vector3(0,.66+j*.119,.118+j*.016),Vector3(.433,.114,.134),"leather",.046)
+	kit.part(Vector3(0,1.314,.29),Vector3(.46,.225,.23),"leather",.072)
+	kit.part(Vector3(0,.934,.349),Vector3(.378,.434,.071),"paint",.05,Vector3(.14,0,0))
+	kit.label(Vector3(0,1.015,.404),"C D R    /    0 1",.00094,"ivory",.14)
+	for i in 5:
+		kit.part(Vector3(0,.84+i*.022,.39),Vector3(.264,.012,.013),"rubber")
+	for s in SIDES:
+		kit.part(Vector3(.262*s,.889,.269),Vector3(.083,.68,.185),"steel",.032,Vector3(.14,0,0))
+		kit.part(Vector3(.262*s,.889,.37),Vector3(.028,.49,.024),"safety",.01,Vector3(.14,0,0))
+		kit.part(Vector3(.332*s,.62,.06),Vector3(.083,.31,.181),"steel")
+		kit.part(Vector3(.332*s,.77,-.03),Vector3(.12,.113,.551),"leather",.044)
+		kit.part(Vector3(.332*s,.745,.249),Vector3(.091,.04,.013),"led")
+	$Furniture/UtilityCabinet.mesh = null
+	kit.origin = Transform3D(Basis(Vector3.UP,PI),Vector3(2.8,0,3.7))
+	kit.part(Vector3(0,.94,0),Vector3(1,1.88,.5),"graphite",.08)
+	for i in 4:
+		var y := .255+i*.421
+		kit.part(Vector3(0,y,.247),Vector3(.91,.397,.087),"steel",.04)
+		kit.part(Vector3(0,y,.296),Vector3(.71,.205,.02),"paint")
+		kit.part(Vector3(0,y,.32),Vector3(.32,.047,.049),"safety")
+	kit.label(Vector3(0,1.783,.27),"S P A R E S     /     B - 2",.00136)
 	kit.origin = Transform3D.IDENTITY
