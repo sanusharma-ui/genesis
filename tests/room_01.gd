@@ -109,6 +109,12 @@ func run() -> void:
 		await wait_frames(15)
 		key(KEY_W,false)
 		check(entry.to_local(room.player.global_position).z < -.4, "walk after jump")
+		for source in room.sound.get_children():
+			source.stop()
+		await wait_frames(10)
+		OS.delay_msec(180)
+		room.queue_free()
+		await create_timer(.35).timeout
 		print("Bridge preview failures = ",errors)
 		quit(1 if errors else 0)
 		return

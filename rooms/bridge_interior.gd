@@ -12,6 +12,7 @@ func _ready():
 	_lighting()
 	_furniture()
 	_stations()
+	_service_details()
 	kit.bake()
 	_projector()
 
@@ -134,9 +135,9 @@ func _lighting():
 			kit.part(Vector3(0,3.034,z-.47+j*.188),Vector3(.43,.032,.039),"graphite")
 		_pool(Vector3(0,2.93,z),Color("ffce91"),1.32,3.8)
 	for s in SIDES:
-		_pool(Vector3(s*2.18,2.34,-4.2),Color("87cbff"),1.26,3.9)
+		_pool(Vector3(s*2.18,2.34,-4.2),Color("87cbff"),1.04,3.9)
 		for z in [-1.56,1.24,4.04]:
-			_pool(Vector3(s*3.55,2.6,z),Color("ff3a20"),.86,2.42)
+			_pool(Vector3(s*3.55,2.6,z),Color("ff4325"),1.44,2.85)
 		_pool(Vector3(s*2.91,.39,-.3),Color("ffbc79"),.56,2.15)
 
 func _furniture():
@@ -367,3 +368,74 @@ func debris_pass():
 	var motion := create_tween()
 	motion.tween_method(func(x: float): pane.set_shader_parameter("fragment_x",x),-.98,.98,5.2)
 	motion.tween_callback(func(): pane.set_shader_parameter("fragment_x",5.0))
+
+func _loom(start: Vector3, end: Vector3, sag: float, finish: String, gauge: float):
+	var previous := start
+	for i in range(1,17):
+		var f := i/16.0
+		var point := start.lerp(end,f)+Vector3.DOWN*(4*sag*f*(1-f))
+		var span := point-previous
+		var rot := Basis.looking_at(span.normalized(),Vector3.UP).get_euler()
+		kit.part((point+previous)*.5,Vector3(gauge,gauge,span.length()+.012),finish,gauge*.46,rot)
+		previous = point
+
+func _service_details():
+	# Suspended instrument harness, well above standing clearance.
+	for i in 4:
+		_loom(Vector3(1.06+i*.032,3.37,-2.97),Vector3(2.98,3.25,-.63+i*.056),
+			.48+i*.082,"safety" if i==1 else "rubber",.022 if i==1 else .036)
+	kit.part(Vector3(1.64,3.125,-2.64),Vector3(1.24,.091,.834),"paint",.034,Vector3(.245,0,.036))
+	for s in SIDES:
+		kit.origin = Transform3D(Basis(Vector3.UP,-s*PI/2),Vector3(s*4,0,0))
+		kit.part(Vector3(0,2.178,.312),Vector3(1.98,.468,.12),"graphite",.056)
+		kit.part(Vector3(0,2.18,.394),Vector3(1.87,.375,.056),"paint",.04)
+		kit.label(Vector3(0,2.18,.432),"C O M M S    /    0 3" if s<0 else "C C T V    /    0 4",.00386)
+		for x in [-.83,.83]:
+			kit.part(Vector3(x,2.18,.43),Vector3(.043,.209,.022),"led")
+		for j in 2:
+			var x := s*(2.63 if j==0 else -2.95)
+			kit.part(Vector3(x,1.67,.188),Vector3(.74,1.394,.146),"graphite",.049)
+			kit.part(Vector3(x,1.721,.264),Vector3(.661,1.137,.041),"steel",.04)
+			kit.part(Vector3(x,1.962,.305),Vector3(.53,.49,.047),"rubber",.026)
+			for k in 9:
+				kit.part(Vector3(x,1.774+k*.046,.331),Vector3(.46,.024,.023),"paint")
+			kit.label(Vector3(x,1.547,.294),"O2    /    RETURN",.00137)
+			kit.part(Vector3(x,1.319,.321),Vector3(.36,.046,.057),"safety")
+			for k in 2:
+				_loom(Vector3(x-.23,1.06,.235+k*.034),Vector3(x+.21,1.06,.235+k*.034),.16+.06*k,"rubber",.025)
+		# Stowage lamps and short maintenance stencils mark the outer lane.
+		for i in 4:
+			kit.part(Vector3(s*(i*1.4-2.96),.642,.168),Vector3(.384,.041,.042),"white")
+	kit.origin = Transform3D.IDENTITY
+	for station in $Stations.get_children():
+		if not station.name.ends_with("Console"):
+			continue
+		kit.origin = station.transform
+		for s in SIDES:
+			kit.part(Vector3(.71*s,.95,.386),Vector3(.195,.026,.021),"safety")
+			kit.part(Vector3(.572*s,1.087,-.028),Vector3(.332,.021,.023),"ice")
+			for j in 4:
+				kit.part(Vector3(s*(.09+j*.089),.932,.38),Vector3(.042,.017,.006),"titanium",.005)
+		match station.name:
+			"FlightControlConsole":
+				for s in SIDES:
+					kit.part(Vector3(s*.58,1.128,.172),Vector3(.055,.235,.069),"rubber",.024,Vector3(.33,0,0))
+					kit.part(Vector3(s*.58,1.253,.212),Vector3(.122,.083,.077),"steel",.033)
+					kit.part(Vector3(s*.58,1.299,.212),Vector3(.039,.023,.038),"alarm")
+			"CommunicationsConsole":
+				_loom(Vector3(-.63,.925,.421),Vector3(-.83,1.178,.027),.398,"rubber",.026)
+				kit.part(Vector3(-.82,1.289,.024),Vector3(.081,.355,.08),"graphite",.034)
+				for y in [1.135,1.442]:
+					kit.part(Vector3(-.82,y,.049),Vector3(.122,.115,.132),"rubber",.042)
+			"SurveillanceConsole":
+				kit.part(Vector3(0,1.622,-.255),Vector3(.218,.12,.167),"steel",.036)
+				kit.part(Vector3(0,1.622,-.155),Vector3(.092,.092,.045),"glass",.043)
+				kit.part(Vector3(.078,1.622,-.164),Vector3(.015,.015,.025),"alarm")
+	kit.origin = Transform3D.IDENTITY
+	# Short wear marks cluster along tread paths and near workstation edges.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 982
+	for i in 108:
+		var x := rng.randf_range(1.06,1.91)*(-1 if i%2 else 1)
+		kit.part(Vector3(x,.014,rng.randf_range(-3.1,4.55)),Vector3(.004,rng.randf_range(.03,.19),.001),
+			"steel" if i%3 else "paint",.001,Vector3(-PI/2,rng.randf_range(-1,1),0))
