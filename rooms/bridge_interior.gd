@@ -21,8 +21,11 @@ func _deck():
 		var z := i-4.5
 		for x in [-3.15,-1.42,0.0,1.42,3.15]:
 			var width := 1.65 if absf(x)>3 else 1.4
-			kit.part(Vector3(x,.001,z),Vector3(width,.984,.024),"paint" if i%3 else "steel",.045,FLAT)
+			kit.part(Vector3(x,.001,z),Vector3(width,.984,.024),"deck",.045,FLAT)
 			for s in SIDES:
+				var latch := Vector3(x+s*(width*.5-.09),.014,z-.414)
+				kit.part(latch,Vector3(.048,.048,.006),"graphite",.023,FLAT)
+				kit.part(latch+Vector3.UP*.004,Vector3(.026,.026,.005),"titanium",.01,FLAT)
 				kit.part(Vector3(x+s*(width*.5-.09),.015,z+.388),Vector3(.09,.027,.006),"graphite",.008,FLAT)
 		for s in SIDES:
 			kit.part(Vector3(s*2.22,.006,z),Vector3(.18,.99,.02),"rubber",.02,FLAT)
@@ -434,6 +437,11 @@ func _service_details():
 	for s in SIDES:
 		kit.origin = Transform3D(Basis(Vector3.UP,-s*PI/2),Vector3(s*4,0,0))
 		kit.part(Vector3(0,2.178,.312),Vector3(1.98,.468,.12),"graphite",.056)
+		for t in SIDES:
+			kit.part(Vector3(t*.7,2.52,.325),Vector3(.351,.143,.21),"rubber",.032)
+			kit.part(Vector3(t*.7,2.45,.398),Vector3(.268,.027,.09),"white")
+			for y in [2.04,2.32]:
+				kit.part(Vector3(t*.743,y,.427),Vector3(.042,.042,.022),"titanium",.02)
 		kit.part(Vector3(0,2.18,.394),Vector3(1.87,.375,.056),"paint",.04)
 		kit.label(Vector3(0,2.18,.432),"C O M M S    /    0 3" if s<0 else "C C T V    /    0 4",.00386)
 		for x in [-.83,.83]:
