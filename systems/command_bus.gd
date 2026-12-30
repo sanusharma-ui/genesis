@@ -1,11 +1,59 @@
 extends RefCounted
 ## Emergency surplus is separate from the cabin's essential supply.
-const CAPACITY := 40
+const EMERGENCY := 40
 const MINIMUM := [15,12,10]
 const LIMIT := [30,25,25]
 const SYSTEMS := ["Life support","Communications","Navigation"]
 const ZONES := ["Crew quarters","Command center","Engineering","Life support","Cargo","EVA"]
+signal telemetry_changed
+enum Fault { REACTOR, RECYCLER, ANTENNA, THRUSTERS }
+var faults := [true,true,true,true]
 var online := false
+var drift := 0.35
+var linked := false
+var capacity: int:
+	get: return EMERGENCY if faults[Fault.REACTOR] else LIMIT[0]+LIMIT[1]+LIMIT[2]
+
+func set_fault(system: Fault, failed: bool):
+	if faults[system] == failed:
+		return
+	faults[system] = failed
+	if system == Fault.ANTENNA and failed:
+		linked = false
+	# Preserve the essential startup distribution after a reactor trip.
+	if allocated[0]+allocated[1]+allocated[2] > capacity:
+		allocated = [15,5,8]
+		draft = allocated.duplicate()
+	telemetry_changed.emit()
+
+func supplied(i: int) -> int:
+	if not online:
+		return 0
+	if i == 0 and faults[Fault.RECYCLER]:
+		return mini(allocated[i],MINIMUM[i])
+	return allocated[i]
+
+func thrust_available() -> bool:
+	return not faults[Fault.REACTOR] and not faults[Fault.THRUSTERS] and supplied(2)>=MINIMUM[2]
+
+func advance(dt: float):
+	if online:
+		# Unitless trend for the simulation. A diagnostic alone cannot correct drift.
+		var holding := thrust_available() and flight_test
+		drift = move_toward(drift,0.0 if holding else 1.0,dt*(.04 if holding else .002))
+
+func trajectory() -> String:
+	if thrust_available() and flight_test:
+		return "STABLE" if drift < .05 else "CORRECTING"
+	return "DECAY" if drift >= .3 else "DRIFT"
+
+func propulsion() -> String:
+	if faults[Fault.THRUSTERS]:
+		return "Controller fault"
+	if faults[Fault.REACTOR]:
+		return "Main reactor offline"
+	return "Available" if thrust_available() else "Navigation power low"
+
 var scanned := false
 var allocated := [15,5,8]
 var draft := allocated.duplicate()
@@ -23,10 +71,10 @@ var spare_taken := false
 var zone := 0
 
 func ready() -> bool:
-	if not scanned:
+	if not online or not scanned:
 		return false
 	for i in 3:
-		if allocated[i] < MINIMUM[i]:
+		if supplied(i) < MINIMUM[i]:
 			return false
 	return true
 
@@ -62,8 +110,8 @@ func apply(station: String) -> String:
 		"table":
 			if not scanned:
 				scanned = true
-				return "Scan complete   /   Reactor offline • Antenna damaged • Orbit decaying"
-			if draft[0]+draft[1]+draft[2] > CAPACITY:
+				return "Scan   /   %s  •  %s  •  %s" % [zone_status(2),zone_status(5),trajectory()]
+			if draft[0]+draft[1]+draft[2] > capacity:
 				return "Over budget. Last safe allocation retained."
 			allocated = draft.duplicate()
 			return "Distribution saved. " + objective()
@@ -72,15 +120,18 @@ func apply(station: String) -> String:
 				return "Run scan and supply navigation with 10 kW."
 			if station == "nav":
 				navigation_test = true
-				return "Orbit decaying. Propulsion unavailable."
+				return trajectory()+"   /   "+propulsion()
 			flight_test = true
-			return "Recovery blocked. Thruster controller fault."
+			return trajectory()+"   /   "+propulsion()
 		"comms":
 			if not ready():
 				return objective()
 			if channel != 6:
 				return "No carrier. Tune toward the strongest signal."
 			transmitted = true
+			linked = not faults[Fault.ANTENNA]
+			if linked:
+				return "RELAY   /   Distress packet acknowledged."
 			return "RELAY   /   Orbital station… losing your signal… repeat your position. [signal lost]"
 		"security":
 			if not transmitted or not ready():
@@ -99,7 +150,7 @@ func report(station: String) -> String:
 			if not scanned:
 				return "Station topology available. Run a sweep to locate faults.\n\n[Enter]   Scan six sectors"
 			var total: int = draft[0]+draft[1]+draft[2]
-			var text := "EMERGENCY   %d / %d kW      Reserve   %d kW\n" % [total,CAPACITY,CAPACITY-total]
+			var text := "EMERGENCY   %d / %d kW      Reserve   %d kW\n" % [total,capacity,capacity-total]
 			for i in 3:
 				text += "\n%s  %-20s   %2d → %2d kW     Min %2d    %s" % [
 					"›" if i==selected else " ",SYSTEMS[i],allocated[i],draft[i],MINIMUM[i],
@@ -107,11 +158,11 @@ func report(station: String) -> String:
 			text += "\n\n[↑ ↓]  Select     [← →]  1 kW     [Enter]  Apply     [R]  Reset"
 			return text+"\n\n[Q]  Sector %02d    %s   /   "%[zone+1,ZONES[zone]]+zone_status(zone)
 		"nav":
-			return "Trajectory   /   "+("DECAY WARNING" if navigation_test else "Test required")+"\nPropulsion offline   •   Main reactor down\n\n[Enter]  Analyze trajectory"
+			return "Trajectory   /   "+(trajectory() if navigation_test else "Test required")+"\nPropulsion   /   "+propulsion()+"\n\n[Enter]  Analyze trajectory"
 		"flight":
-			return "Attitude hold unavailable   /   Autopilot suspended\nController   /   "+("FAULT" if flight_test else "Unchecked")+"\n\n[Enter]  Test recovery"
+			return "Attitude hold   /   "+("ACTIVE" if flight_test and thrust_available() else "SUSPENDED")+"\nRecovery   /   "+(propulsion() if flight_test else "Unchecked")+"\n\n[Enter]  Test recovery"
 		"comms":
-			return "DISTRESS   /   CH 0%d      Carrier %d%%\nExternal antenna damaged   •   EVA repair required\n\n[← →]  Tune     [Enter]  Transmit SOS" % [channel,100-abs(channel-6)*18]
+			return "DISTRESS   /   CH 0%d      Carrier %d%%\n%s\n\n[← →]  Tune     [Enter]  Transmit SOS" % [channel,100-abs(channel-6)*18,zone_status(5)]
 		"security":
 			return "CAM 0%d   /   %s    •    NO LIVE SIGNAL\nCached diagnostic   /   %s\n\n[← →]  Channel     [Enter]  Review record" % [camera+3,ZONES[camera+2],zone_status(camera+2)]
 		"captain":
@@ -124,7 +175,7 @@ func zone_status(index: int) -> String:
 	match index:
 		0: return "Local telemetry"
 		1: return "Bus online" if online else "Offline"
-		2: return "Reactor trip   /   "+("Cleared" if clearance else "Locked")
-		3: return "Oxygen recycler degraded"
+		2: return ("Reactor trip" if faults[Fault.REACTOR] else "Main power")+"   /   "+("Cleared" if clearance else "Locked")
+		3: return "Oxygen recycler degraded" if faults[Fault.RECYCLER] else "Recycler operational"
 		4: return "No telemetry"
-	return "Antenna feed damaged"
+	return "Antenna fault • EVA repair" if faults[Fault.ANTENNA] else "Antenna online"
