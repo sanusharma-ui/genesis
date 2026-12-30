@@ -226,14 +226,7 @@ func _transit() -> void:
 			plate(Vector3(side*.68,2.58,z),Vector3(.09,.57,.09),"alloy", -side*.7)
 			plate(Vector3(side*.738,.38,z),Vector3(.049,.034,.34),"signal")
 			plate(Vector3(side*.5,.012,z),Vector3(.045,.019,.31),"amber")
-	plate(Vector3(0,1.36,5.06),Vector3(1.39,2.56,.066),"seal")
-	for side in [-1,1]:
-		plate(Vector3(side*.33,1.23,5.01),Vector3(.632,2.19,.061),"plating")
-		for j in 4:
-			plate(Vector3(side*.35,.32+j*.095,4.97),Vector3(.39,.043,.032),"seal")
-	plate(Vector3(0,1.56,4.95),Vector3(1.08,.32,.038),"seal")
-	stencil("TRANSIT   /   A",Vector3(0,1.56,4.919),PI,.00197)
-	plate(Vector3(0,2.51,4.97),Vector3(.77,.043,.031),"lamp")
+	stencil("02   /   COMMAND",Vector3(0,2.65,5.29),PI,.0016)
 
 
 func _hatch() -> void:

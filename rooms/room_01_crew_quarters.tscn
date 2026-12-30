@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://rooms/room_02_command_center.tscn" id="bridge"]
 [ext_resource type="Script" path="res://player/first_person.gd" id="1"]
 
 [ext_resource type="Script" path="res://rooms/crew_quarters.gd" id="2"]
@@ -187,13 +188,6 @@ size = Vector3(2, 0.2, 2.7)
 [sub_resource type="BoxMesh" id="Wall_2_0p2_2p7"]
 material = SubResource("Wall")
 size = Vector3(2, 0.2, 2.7)
-
-[sub_resource type="BoxMesh" id="Frame_2_2p8_0p2"]
-material = SubResource("Frame")
-size = Vector3(2, 2.8, 0.2)
-
-[sub_resource type="BoxShape3D" id="Shape_2_2p8_0p2"]
-size = Vector3(2, 2.8, 0.2)
 
 [sub_resource type="BoxMesh" id="Frame_1p04_0p5_2p04"]
 material = SubResource("Frame")
@@ -447,14 +441,9 @@ mesh = SubResource("Wall_2_0p2_2p7")
 [node name="Collision" type="CollisionShape3D" parent="Architecture/CorridorCeiling/Body"]
 shape = SubResource("Shape_2_0p2_2p7")
 
-[node name="CorridorEnd" type="MeshInstance3D" parent="Architecture"]
-position = Vector3(0, 1.4, 5.2)
-mesh = SubResource("Frame_2_2p8_0p2")
-
-[node name="Body" type="StaticBody3D" parent="Architecture/CorridorEnd"]
-
-[node name="Collision" type="CollisionShape3D" parent="Architecture/CorridorEnd/Body"]
-shape = SubResource("Shape_2_2p8_0p2")
+[node name="CommandCenter" parent="." instance=ExtResource("bridge")]
+position = Vector3(0, 0, 10.3)
+rotation = Vector3(0, 3.14159265, 0)
 
 [node name="SouthBunk" type="Node3D" parent="Furniture"]
 position = Vector3(-2.94, 0, 1.15)
