@@ -8,6 +8,7 @@ func _ready():
 	kit = preload("res://rooms/bridge_kit.gd").new(self)
 	_deck()
 	_pressure_shell()
+	_viewport()
 	kit.bake()
 
 func _deck():
@@ -68,4 +69,33 @@ func _pressure_shell():
 		kit.part(Vector3(s*.89,1.33,.31),Vector3(.07,2.25,.035),"safety")
 	kit.part(Vector3(0,2.83,.18),Vector3(2.26,.57,.28),"graphite",.1)
 	kit.label(Vector3(0,2.83,.33),"01   /   CREW QUARTERS",.0028,"white")
+	kit.origin = Transform3D.IDENTITY
+
+func _viewport():
+	var pane := ShaderMaterial.new()
+	pane.shader = preload("res://rooms/orbital_glass.gdshader")
+	for bay in $Architecture/PanoramicViewport.get_children():
+		var w: float = bay.get_node("Sill").mesh.size.x-.09
+		var window := MeshInstance3D.new()
+		window.mesh = QuadMesh.new()
+		window.mesh.size = Vector2(w+.02,2.16)
+		window.material_override = pane
+		window.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bay.add_child(window)
+		window.position = Vector3(0,1.89,0)
+		kit.origin = bay.transform
+		for s in SIDES:
+			var y := 1.89+s*1.105
+			kit.part(Vector3(0,y,.19),Vector3(w,.19,.18),"graphite")
+			kit.part(Vector3(0,y+s*.105,.23),Vector3(w,.04,.12),"titanium")
+			for sign_x in SIDES:
+				kit.part(Vector3(sign_x*(w/2-.19),y-s*.17,.16),Vector3(.14,.58,.23),"steel",.02,Vector3(0,0,-sign_x*s*.8))
+			kit.part(Vector3(s*(w/2-.07),1.9,.19),Vector3(.19,3.1,.17),"graphite")
+			for h in [.63,3.07]:
+				kit.part(Vector3(s*(w/2-.07),h,.29),Vector3(.24,.38,.12),"safety",.04)
+			kit.part(Vector3(s*w*.25,.39,.19),Vector3(w*.46,.54,.14),"paint",.07)
+			kit.part(Vector3(s*w*.25,.69,.28),Vector3(w*.21,.028,.023),"white")
+		if bay.name == "Forward":
+			for s in SIDES:
+				kit.part(Vector3(s*1.32,1.89,.155),Vector3(.085,2.12,.075),"graphite",.01,Vector3(0,0,s*.19))
 	kit.origin = Transform3D.IDENTITY
