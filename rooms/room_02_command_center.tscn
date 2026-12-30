@@ -61,6 +61,48 @@ size = Vector3(3.45, 3.5, 0.2)
 material = SubResource("Orange")
 size = Vector3(0.18, 2.5, 0.1)
 
+[sub_resource type="BoxMesh" id="Steel10"]
+material = SubResource("Steel")
+size = Vector3(1.92848, 0.8, 0.32)
+
+[sub_resource type="BoxMesh" id="Hull11"]
+material = SubResource("Hull")
+size = Vector3(1.92848, 0.52, 0.36)
+
+[sub_resource type="BoxMesh" id="Seal12"]
+material = SubResource("Seal")
+size = Vector3(1.83848, 0.1, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape13"]
+size = Vector3(1.93848, 3.5, 0.32)
+
+[sub_resource type="BoxMesh" id="Steel14"]
+material = SubResource("Steel")
+size = Vector3(0.26, 3.5, 0.44)
+
+[sub_resource type="BoxMesh" id="Steel15"]
+material = SubResource("Steel")
+size = Vector3(5.49, 0.8, 0.32)
+
+[sub_resource type="BoxMesh" id="Hull16"]
+material = SubResource("Hull")
+size = Vector3(5.49, 0.52, 0.36)
+
+[sub_resource type="BoxMesh" id="Seal17"]
+material = SubResource("Seal")
+size = Vector3(5.4, 0.1, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape18"]
+size = Vector3(5.5, 3.5, 0.32)
+
+[sub_resource type="BoxMesh" id="Steel19"]
+material = SubResource("Steel")
+size = Vector3(0.25, 3.5, 0.44)
+
+[sub_resource type="BoxMesh" id="Steel20"]
+material = SubResource("Steel")
+size = Vector3(0.15, 2.23, 0.31)
+
 [node name="CommandCenter" type="Node3D"]
 
 [node name="EntryMarker" type="Marker3D" parent="."]
@@ -143,3 +185,108 @@ shape = SubResource("Shape8")
 [node name="StarboardJamb" type="MeshInstance3D" parent="Architecture/CorridorBulkhead"]
 position = Vector3(0.84, 1.25, -0.15)
 mesh = SubResource("Orange9")
+
+[node name="PanoramicViewport" type="Node3D" parent="Architecture"]
+
+[node name="Port" type="Node3D" parent="Architecture/PanoramicViewport"]
+position = Vector3(-3.35, 0, -4.35)
+rotation = Vector3(0, 0.7854, 0)
+
+[node name="Sill" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Port"]
+position = Vector3(0, 0.4, 0)
+mesh = SubResource("Steel10")
+
+[node name="Crown" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Port"]
+position = Vector3(0, 3.24, 0)
+mesh = SubResource("Hull11")
+
+[node name="LowerSeal" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Port"]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("Seal12")
+
+[node name="UpperSeal" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Port"]
+position = Vector3(0, 2.93, 0)
+mesh = SubResource("Seal12")
+
+[node name="PressureBoundary" type="StaticBody3D" parent="Architecture/PanoramicViewport/Port"]
+position = Vector3(0, 1.75, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/PanoramicViewport/Port/PressureBoundary"]
+shape = SubResource("Shape13")
+
+[node name="EndFrame" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Port"]
+position = Vector3(-0.91924, 1.75, 0)
+mesh = SubResource("Steel14")
+
+[node name="Forward" type="Node3D" parent="Architecture/PanoramicViewport"]
+position = Vector3(0, 0, -5)
+
+[node name="Sill" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Forward"]
+position = Vector3(0, 0.4, 0)
+mesh = SubResource("Steel15")
+
+[node name="Crown" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Forward"]
+position = Vector3(0, 3.24, 0)
+mesh = SubResource("Hull16")
+
+[node name="LowerSeal" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Forward"]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("Seal17")
+
+[node name="UpperSeal" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Forward"]
+position = Vector3(0, 2.93, 0)
+mesh = SubResource("Seal17")
+
+[node name="PressureBoundary" type="StaticBody3D" parent="Architecture/PanoramicViewport/Forward"]
+position = Vector3(0, 1.75, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/PanoramicViewport/Forward/PressureBoundary"]
+shape = SubResource("Shape18")
+
+[node name="LeftJoint" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Forward"]
+position = Vector3(-2.7, 1.75, 0)
+mesh = SubResource("Steel19")
+
+[node name="LeftStrut" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Forward"]
+position = Vector3(-1.32, 1.89, 0)
+mesh = SubResource("Steel20")
+rotation = Vector3(0, 0, -0.19)
+
+[node name="RightJoint" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Forward"]
+position = Vector3(2.7, 1.75, 0)
+mesh = SubResource("Steel19")
+
+[node name="RightStrut" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Forward"]
+position = Vector3(1.32, 1.89, 0)
+mesh = SubResource("Steel20")
+rotation = Vector3(0, 0, 0.19)
+
+[node name="Starboard" type="Node3D" parent="Architecture/PanoramicViewport"]
+position = Vector3(3.35, 0, -4.35)
+rotation = Vector3(0, -0.7854, 0)
+
+[node name="Sill" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Starboard"]
+position = Vector3(0, 0.4, 0)
+mesh = SubResource("Steel10")
+
+[node name="Crown" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Starboard"]
+position = Vector3(0, 3.24, 0)
+mesh = SubResource("Hull11")
+
+[node name="LowerSeal" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Starboard"]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("Seal12")
+
+[node name="UpperSeal" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Starboard"]
+position = Vector3(0, 2.93, 0)
+mesh = SubResource("Seal12")
+
+[node name="PressureBoundary" type="StaticBody3D" parent="Architecture/PanoramicViewport/Starboard"]
+position = Vector3(0, 1.75, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/PanoramicViewport/Starboard/PressureBoundary"]
+shape = SubResource("Shape13")
+
+[node name="EndFrame" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Starboard"]
+position = Vector3(0.91924, 1.75, 0)
+mesh = SubResource("Steel14")
