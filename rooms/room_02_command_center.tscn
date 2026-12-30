@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Hull"]
+albedo_color = Color(.16,.2,.25,1)
+metallic = 0.24
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(.32,.38,.43,1)
+metallic = 0.24
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Deck"]
+albedo_color = Color(.23,.26,.29,1)
+metallic = 0.24
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Seal"]
+albedo_color = Color(.055,.072,.09,1)
+metallic = 0.24
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Orange"]
+albedo_color = Color(.85,.32,.075,1)
+metallic = 0.24
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="Deck0"]
+material = SubResource("Deck")
+size = Vector3(8.4, 0.2, 10)
+
+[sub_resource type="BoxShape3D" id="Shape1"]
+size = Vector3(8.4, 0.2, 10)
+
+[sub_resource type="BoxMesh" id="Hull2"]
+material = SubResource("Hull")
+size = Vector3(8.4, 0.2, 10)
+
+[sub_resource type="BoxMesh" id="Steel3"]
+material = SubResource("Steel")
+size = Vector3(1.5, 1, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape4"]
+size = Vector3(1.5, 1, 0.2)
+
+[sub_resource type="BoxMesh" id="Hull5"]
+material = SubResource("Hull")
+size = Vector3(0.2, 3.5, 8.7)
+
+[sub_resource type="BoxShape3D" id="Shape6"]
+size = Vector3(0.2, 3.5, 8.7)
+
+[sub_resource type="BoxMesh" id="Hull7"]
+material = SubResource("Hull")
+size = Vector3(3.45, 3.5, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape8"]
+size = Vector3(3.45, 3.5, 0.2)
+
+[sub_resource type="BoxMesh" id="Orange9"]
+material = SubResource("Orange")
+size = Vector3(0.18, 2.5, 0.1)
+
+[node name="CommandCenter" type="Node3D"]
+
+[node name="EntryMarker" type="Marker3D" parent="."]
+position = Vector3(0, 0, 4.35)
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="Shell" type="Node3D" parent="Architecture"]
+
+[node name="Deck" type="MeshInstance3D" parent="Architecture/Shell"]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("Deck0")
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Shell/Deck"]
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/Shell/Deck/Body"]
+shape = SubResource("Shape1")
+
+[node name="Roof" type="MeshInstance3D" parent="Architecture/Shell"]
+position = Vector3(0, 3.6, 0)
+mesh = SubResource("Hull2")
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Shell/Roof"]
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/Shell/Roof/Body"]
+shape = SubResource("Shape1")
+
+[node name="CorridorBulkhead" type="Node3D" parent="Architecture"]
+position = Vector3(0, 0, 4.9)
+
+[node name="Header" type="MeshInstance3D" parent="Architecture/CorridorBulkhead"]
+position = Vector3(0, 3, 0)
+mesh = SubResource("Steel3")
+
+[node name="Body" type="StaticBody3D" parent="Architecture/CorridorBulkhead/Header"]
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/CorridorBulkhead/Header/Body"]
+shape = SubResource("Shape4")
+
+[node name="Port" type="MeshInstance3D" parent="Architecture/Shell"]
+position = Vector3(-4.1, 1.75, 0.65)
+mesh = SubResource("Hull5")
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Shell/Port"]
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/Shell/Port/Body"]
+shape = SubResource("Shape6")
+
+[node name="Port" type="MeshInstance3D" parent="Architecture/CorridorBulkhead"]
+position = Vector3(-2.475, 1.75, 0)
+mesh = SubResource("Hull7")
+
+[node name="Body" type="StaticBody3D" parent="Architecture/CorridorBulkhead/Port"]
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/CorridorBulkhead/Port/Body"]
+shape = SubResource("Shape8")
+
+[node name="PortJamb" type="MeshInstance3D" parent="Architecture/CorridorBulkhead"]
+position = Vector3(-0.84, 1.25, -0.15)
+mesh = SubResource("Orange9")
+
+[node name="Starboard" type="MeshInstance3D" parent="Architecture/Shell"]
+position = Vector3(4.1, 1.75, 0.65)
+mesh = SubResource("Hull5")
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Shell/Starboard"]
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/Shell/Starboard/Body"]
+shape = SubResource("Shape6")
+
+[node name="Starboard" type="MeshInstance3D" parent="Architecture/CorridorBulkhead"]
+position = Vector3(2.475, 1.75, 0)
+mesh = SubResource("Hull7")
+
+[node name="Body" type="StaticBody3D" parent="Architecture/CorridorBulkhead/Starboard"]
+
+[node name="Collision" type="CollisionShape3D" parent="Architecture/CorridorBulkhead/Starboard/Body"]
+shape = SubResource("Shape8")
+
+[node name="StarboardJamb" type="MeshInstance3D" parent="Architecture/CorridorBulkhead"]
+position = Vector3(0.84, 1.25, -0.15)
+mesh = SubResource("Orange9")
