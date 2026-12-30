@@ -14,6 +14,8 @@ var buttons := HBoxContainer.new()
 var radio := AudioStreamPlayer.new()
 var inside := false
 var layout := ""
+var pending_pass := false
+var reduced_motion := false
 var monitor := SubViewport.new()
 var lens := Camera3D.new()
 var feed := TextureRect.new()
@@ -65,17 +67,29 @@ func update_location():
 	var here: bool = room.player.global_position.z >= 5.3
 	if here != inside:
 		inside = here
+		room.player.steady_view = inside and reduced_motion
 		if inside:
-			room.display.notice("02   /   "+state.objective(),6)
+			room.display.notice("02   /   "+state.objective()+"     [V] Motion settings",6)
 		else:
 			room.display.notice(room.display.objective())
+
+func toggle_motion():
+	reduced_motion = not reduced_motion
+	room.player.steady_view = reduced_motion
+	var message := "Reduced motion and flashing   /   "+("ON" if reduced_motion else "OFF")
+	if station.is_empty():
+		room.display.notice(message)
+	else:
+		feedback = message
+		refresh()
 
 func hint(id: String) -> String:
 	return "[E]   "+NAMES[id.trim_prefix("bridge_")]
 
 func interact(id: String):
 	var key := id.trim_prefix("bridge_")
-	room.gloves.press_control()
+	if not reduced_motion:
+		room.gloves.press_control()
 	bridge.press_key(key)
 	room.sound.play_at("snap",room.aim.get_collision_point(),-10)
 	match key:
@@ -140,6 +154,12 @@ func close():
 	room.player.set_process_input(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	room.display.notice(state.objective())
+	if pending_pass:
+		pending_pass = false
+		room.display.notice("Debris crossing forward glass   /   Distant impact   •   Seal intact",4)
+		if not reduced_motion:
+			bridge.debris_pass()
+		room.sound.play_at("motor",bridge.to_global(Vector3(0,2,-4)),-14)
 
 func refresh():
 	update_camera()
@@ -166,6 +186,7 @@ func refresh():
 		add_button("Play / pause",KEY_SPACE)
 	if station!="security" or state.camera<2:
 		add_button("Confirm",KEY_ENTER)
+	add_button("Motion",KEY_V)
 	add_button("Close",KEY_ESCAPE)
 	buttons.show()
 
@@ -182,6 +203,9 @@ func command(code: Key):
 		return
 	feedback = ""
 	match code:
+		KEY_V:
+			toggle_motion()
+			return
 		KEY_SPACE:
 			if station=="captain" and state.evidence:
 				if radio.playing:
@@ -200,7 +224,8 @@ func command(code: Key):
 		KEY_R:
 			state.draft = state.allocated.duplicate()
 		KEY_ENTER,KEY_KP_ENTER:
-			room.gloves.press_control()
+			if not reduced_motion:
+				room.gloves.press_control()
 			bridge.press_key(station)
 			var first_scan: bool = not state.scanned
 			feedback = state.apply(station)
@@ -208,8 +233,7 @@ func command(code: Key):
 				radio.stream = preload("res://rooms/audio/relay.wav")
 				radio.play()
 			if first_scan and state.scanned:
-				bridge.debris_pass()
-				room.sound.play_at("motor",bridge.to_global(Vector3(0,2,-4)),-14)
+				pending_pass = true
 		_:
 			return
 	room.sound.play_at("snap",room.player.camera.global_position,-18)

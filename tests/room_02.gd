@@ -38,6 +38,9 @@ func run():
 	tap(KEY_P)
 	await wait_frames(6)
 	var state = room.bus.command
+	tap(KEY_V)
+	check(room.player.steady_view,"reduce motion")
+	tap(KEY_V)
 	await visit("table",Vector3(0,0,1.04),Vector3(0,.94,0))
 	check(room.command.station=="" and not state.scanned,"offline gate")
 	await visit("breaker",Vector3(-2.6,0,3.24),Vector3(-2.6,1.3,4.6))
@@ -49,6 +52,7 @@ func run():
 	tap(KEY_ENTER)
 	await wait_frames(4)
 	check(state.scanned,"scan")
+	check(room.command.pending_pass,"defer debris until the panel closes")
 	for i in 15:
 		tap(KEY_RIGHT)
 	tap(KEY_ENTER)
@@ -64,6 +68,7 @@ func run():
 	await wait_frames(10)
 	await shot("distribution")
 	await leave()
+	check(not room.command.pending_pass,"scan pass consumed")
 	await visit("nav",Vector3(-2,0,-2.24),Vector3(-2,1.25,-3.6))
 	tap(KEY_ENTER)
 	await leave()

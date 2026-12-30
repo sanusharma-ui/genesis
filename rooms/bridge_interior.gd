@@ -414,6 +414,11 @@ func sync(bus):
 		zone_labels[i].font_size = 56 if bus.zone==i else 32
 
 func debris_pass():
+	var lamp := create_tween()
+	var fill := $Lighting/TableFill
+	var energy: float = fill.light_energy
+	lamp.tween_property(fill,"light_energy",energy*.68,.21).set_delay(2.25)
+	lamp.tween_property(fill,"light_energy",energy,.48)
 	var motion := create_tween()
 	motion.tween_method(func(x: float): pane.set_shader_parameter("fragment_x",x),-.98,.98,5.2)
 	motion.tween_callback(func(): pane.set_shader_parameter("fragment_x",5.0))

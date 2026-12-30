@@ -54,6 +54,10 @@ func _ready() -> void:
 	sound.announce("wake")
 
 func _input(event: InputEvent) -> void:
+	if command.inside and player.controls_active and event is InputEventKey and event.keycode==KEY_V and event.pressed and not event.echo:
+		command.toggle_motion()
+		get_viewport().set_input_as_handled()
+		return
 	if command.station != "" and event is InputEventKey and event.pressed and not event.echo:
 		command.command(event.keycode)
 		get_viewport().set_input_as_handled()
@@ -237,7 +241,7 @@ func _physics_process(dt: float) -> void:
 		display.notice("Bottle empty   /   Breathing cabin air")
 	player.mobility = clampf((bus.saturation-55)/40,.5,1)
 	flashlight.visible = gear.lit
-	flashlight.light_energy = gear.beam_energy()
+	flashlight.light_energy = gear.beam_energy(player.steady_view)
 	var id := "" if log_panel.visible else _target()
 	if focus.advance(id,Input.is_action_pressed("interact"),dt,DURATIONS.get(id,1)):
 		_finish(id)

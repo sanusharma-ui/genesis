@@ -60,9 +60,9 @@ func advance(dt: float) -> void:
 		reserve = maxf(0, reserve - dt)
 		masked = reserve > 0
 
-func beam_energy() -> float:
+func beam_energy(steady := false) -> float:
 	if not lit:
 		return 0
-	if charge < 15 and sin(elapsed * 11) + sin(elapsed * 37) > 0.86:
+	if not steady and charge < 15 and sin(elapsed * 11) + sin(elapsed * 37) > 0.86:
 		return 0.18
 	return 4.6 * clampf(charge / 12, 0.38, 1)

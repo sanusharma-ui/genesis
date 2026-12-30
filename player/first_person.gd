@@ -17,6 +17,7 @@ var waking := 2.8
 @onready var camera: Camera3D = $Camera3D
 var controls_active := true
 var reading_terminal := false
+var steady_view := false
 
 
 func _ready() -> void:
@@ -72,5 +73,8 @@ func _physics_process(delta: float) -> void:
 		stride -= .84
 		footfall.emit()
 	bob = lerpf(bob,sin(stride*TAU/.84)*.012 if distance > .001 else 0.0,delta*10)
+	if steady_view:
+		bob = 0
+		shock = 0
 	camera.position.y = 1.63 - smoothstep(0,2.8,waking)*.68 + bob + shock*.018*sin(Time.get_ticks_msec()*.07)
 	camera.rotation.z = waking*.086 + shock*.009*sin(Time.get_ticks_msec()*.046)
