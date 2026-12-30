@@ -356,7 +356,7 @@ func sync(bus):
 	var readings := ["ORBITAL\n"+(bus.trajectory() if bus.navigation_test else "STANDBY"),
 		"THRUST\n"+("READY" if bus.thrust_available() else "INHIBIT"),
 		"CH 0%d\n%s"%[bus.channel,"LINKED" if bus.linked else ("LINK LOST" if bus.transmitted else "RX")],
-		"CAM 0%d\nNO LIVE"%(bus.camera+3)]
+		"CAM 0%d\n%s"%[bus.camera_zone()+1,"LIVE" if bus.camera>=2 else "CACHED"]]
 	for i in screens.size():
 		var screen: Label3D = screens.values()[i]
 		var load_index := 2 if i<2 else 1

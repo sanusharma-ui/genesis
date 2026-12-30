@@ -14,6 +14,9 @@ var buttons := HBoxContainer.new()
 var radio := AudioStreamPlayer.new()
 var inside := false
 var layout := ""
+var monitor := SubViewport.new()
+var lens := Camera3D.new()
+var feed := TextureRect.new()
 
 func install(owner):
 	room = owner
@@ -21,6 +24,19 @@ func install(owner):
 	state = room.bus.command
 	state.telemetry_changed.connect(sync_telemetry)
 	room.add_child(radio)
+	monitor.size = Vector2i(448,252)
+	monitor.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	monitor.gui_disable_input = true
+	room.add_child(monitor)
+	lens.cull_mask = 1
+	lens.fov = 78
+	monitor.add_child(lens)
+	feed.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	feed.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	feed.custom_minimum_size = Vector2(384,216)
+	feed.texture = monitor.get_texture()
+	room.display.readout.get_parent().add_child(feed)
+	feed.hide()
 	radio.volume_db = -6
 	var targets := {
 		"Stations/CommandBusPanel":"breaker", "Stations/DiagnosticTable":"table",
@@ -96,12 +112,26 @@ func interact(id: String):
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			refresh()
 
+func update_camera():
+	var live: bool = station=="security" and state.camera>=2 and state.online
+	feed.visible = live
+	if not live:
+		monitor.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		return
+	# Only one world camera renders, and only while its feed is open.
+	if state.camera_zone()==0:
+		lens.look_at_from_position(room.to_global(Vector3(2.9,2.46,2.09)),room.to_global(Vector3(0,1,-.44)))
+	else:
+		lens.look_at_from_position(bridge.to_global(Vector3(-3.37,2.78,3.84)),bridge.to_global(Vector3(0,1,-.64)))
+	monitor.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
 func close():
 	radio.stop()
 	radio.stream_paused = false
 	layout = ""
 	room.status.show()
 	station = ""
+	update_camera()
 	for child in buttons.get_children():
 		child.queue_free()
 	buttons.hide()
@@ -111,11 +141,12 @@ func close():
 	room.display.notice(state.objective())
 
 func refresh():
+	update_camera()
 	room.display.readout.text = "O R B I T A L    /    02      •      "+NAMES[station].to_upper()
 	room.display.readout.text += "\n\n"+state.report(station)+"\n\n"+feedback+"\n\n[E] Close"
 	if station=="table" and state.scanned:
 		room.display.readout.text += "     •     "+room.bus.warning()
-	var requested := station+str(state.scanned)
+	var requested := station+str(state.scanned)+str(feed.visible)
 	if layout==requested:
 		return
 	layout = requested
@@ -132,7 +163,8 @@ func refresh():
 		add_button("▶",KEY_RIGHT)
 	if station=="captain" and state.evidence:
 		add_button("Play / pause",KEY_SPACE)
-	add_button("Confirm",KEY_ENTER)
+	if station!="security" or state.camera<2:
+		add_button("Confirm",KEY_ENTER)
 	add_button("Close",KEY_ESCAPE)
 	buttons.show()
 

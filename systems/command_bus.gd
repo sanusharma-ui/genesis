@@ -111,7 +111,10 @@ func adjust(station: String, step: int):
 		"comms":
 			channel = wrapi(channel+step,1,9)
 		"security":
-			camera = 1-camera
+			camera = wrapi(camera+step,0,4)
+
+func camera_zone() -> int:
+	return (camera+2)%4
 
 func apply(station: String) -> String:
 	if not online:
@@ -144,6 +147,8 @@ func apply(station: String) -> String:
 				return "RELAY   /   Distress packet acknowledged."
 			return "RELAY   /   Orbital station… losing your signal… repeat your position. [signal lost]"
 		"security":
+			if camera>=2:
+				return "Live monitor only   /   Review records 03 and 04 for clearance."
 			if not transmitted or not ready():
 				return objective()
 			reviewed[camera] = true
@@ -175,6 +180,8 @@ func report(station: String) -> String:
 		"comms":
 			return "DISTRESS   /   CH 0%d      Carrier %d%%\n%s\n\n[← →]  Tune     [Enter]  Transmit SOS" % [channel,100-abs(channel-6)*18,zone_status(5)]
 		"security":
+			if camera>=2:
+				return "CAM 0%d   /   %s\nLIVE    •    Interior\n\n[← →]  Channel"%[camera_zone()+1,ZONES[camera_zone()]]
 			return "CAM 0%d   /   %s    •    NO LIVE SIGNAL\nCached diagnostic   /   %s\n\n[← →]  Channel     [Enter]  Review record" % [camera+3,ZONES[camera+2],zone_status(camera+2)]
 		"captain":
 			if not evidence:

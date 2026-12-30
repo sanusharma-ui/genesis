@@ -84,7 +84,13 @@ func run():
 	tap(KEY_RIGHT)
 	tap(KEY_ENTER)
 	check(state.evidence,"cached records")
+	for i in 2:
+		tap(KEY_RIGHT)
+		await wait_frames(6)
+		check(state.camera_zone()==i and room.command.feed.is_visible_in_tree(),"live interior camera")
+		await shot("cam"+str(i+1))
 	await leave()
+	check(room.command.monitor.render_target_update_mode==SubViewport.UPDATE_DISABLED,"camera sleeps")
 	await visit("captain",Vector3(0,0,3.2),Vector3(0,1,2))
 	click_button("Confirm")
 	await wait_frames(3)
