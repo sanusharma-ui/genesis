@@ -103,6 +103,94 @@ size = Vector3(0.25, 3.5, 0.44)
 material = SubResource("Steel")
 size = Vector3(0.15, 2.23, 0.31)
 
+[sub_resource type="BoxMesh" id="Steel21"]
+material = SubResource("Steel")
+size = Vector3(0.39, 0.48, 0.42)
+
+[sub_resource type="BoxMesh" id="Seal22"]
+material = SubResource("Seal")
+size = Vector3(0.61, 0.16, 0.68)
+
+[sub_resource type="BoxMesh" id="Hull23"]
+material = SubResource("Hull")
+size = Vector3(0.6, 0.85, 0.16)
+
+[sub_resource type="BoxMesh" id="Steel24"]
+material = SubResource("Steel")
+size = Vector3(0.09, 0.23, 0.56)
+
+[sub_resource type="BoxShape3D" id="Shape25"]
+size = Vector3(0.75, 1.36, 0.75)
+
+[sub_resource type="BoxMesh" id="Steel26"]
+material = SubResource("Steel")
+size = Vector3(1, 1.86, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape27"]
+size = Vector3(1, 1.86, 0.5)
+
+[sub_resource type="BoxMesh" id="Orange28"]
+material = SubResource("Orange")
+size = Vector3(1.02, 1.18, 0.38)
+
+[sub_resource type="BoxShape3D" id="Shape29"]
+size = Vector3(1.02, 1.18, 0.38)
+
+[sub_resource type="BoxMesh" id="Hull30"]
+material = SubResource("Hull")
+size = Vector3(1.42, 0.8, 0.86)
+
+[sub_resource type="BoxMesh" id="Orange31"]
+material = SubResource("Orange")
+size = Vector3(1.62, 0.07, 1.04)
+
+[sub_resource type="BoxMesh" id="Steel32"]
+material = SubResource("Steel")
+size = Vector3(1.7, 0.14, 1.1)
+
+[sub_resource type="BoxMesh" id="Seal33"]
+material = SubResource("Seal")
+size = Vector3(1.51, 0.01, 0.91)
+
+[sub_resource type="BoxShape3D" id="Shape34"]
+size = Vector3(1.7, 1, 1.1)
+
+[sub_resource type="BoxMesh" id="Hull35"]
+material = SubResource("Hull")
+size = Vector3(1.84, 0.86, 0.6)
+
+[sub_resource type="BoxMesh" id="Steel36"]
+material = SubResource("Steel")
+size = Vector3(2, 0.12, 0.75)
+
+[sub_resource type="BoxMesh" id="Seal37"]
+material = SubResource("Seal")
+size = Vector3(1.88, 0.61, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape38"]
+size = Vector3(2, 0.98, 0.75)
+
+[sub_resource type="BoxShape3D" id="Shape39"]
+size = Vector3(1.88, 0.58, 0.26)
+
+[sub_resource type="BoxMesh" id="Hull40"]
+material = SubResource("Hull")
+size = Vector3(1.64, 0.86, 0.6)
+
+[sub_resource type="BoxMesh" id="Steel41"]
+material = SubResource("Steel")
+size = Vector3(1.8, 0.12, 0.75)
+
+[sub_resource type="BoxMesh" id="Seal42"]
+material = SubResource("Seal")
+size = Vector3(1.68, 0.61, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape43"]
+size = Vector3(1.8, 0.98, 0.75)
+
+[sub_resource type="BoxShape3D" id="Shape44"]
+size = Vector3(1.68, 0.58, 0.26)
+
 [node name="CommandCenter" type="Node3D"]
 
 [node name="EntryMarker" type="Marker3D" parent="."]
@@ -290,3 +378,194 @@ shape = SubResource("Shape13")
 [node name="EndFrame" type="MeshInstance3D" parent="Architecture/PanoramicViewport/Starboard"]
 position = Vector3(0.91924, 1.75, 0)
 mesh = SubResource("Steel14")
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="CaptainChair" type="Node3D" parent="Furniture"]
+position = Vector3(0, 0, 2)
+
+[node name="Pedestal" type="MeshInstance3D" parent="Furniture/CaptainChair"]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("Steel21")
+
+[node name="Seat" type="MeshInstance3D" parent="Furniture/CaptainChair"]
+position = Vector3(0, 0.54, 0)
+mesh = SubResource("Seal22")
+
+[node name="Back" type="MeshInstance3D" parent="Furniture/CaptainChair"]
+position = Vector3(0, 0.94, 0.28)
+rotation = Vector3(0.12, 0, 0)
+mesh = SubResource("Hull23")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Furniture/CaptainChair"]
+position = Vector3(-0.33, 0.67, 0)
+mesh = SubResource("Steel24")
+
+[node name="RightArm" type="MeshInstance3D" parent="Furniture/CaptainChair"]
+position = Vector3(0.33, 0.67, 0)
+mesh = SubResource("Steel24")
+
+[node name="Body" type="StaticBody3D" parent="Furniture/CaptainChair"]
+position = Vector3(0, 0.68, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Furniture/CaptainChair/Body"]
+shape = SubResource("Shape25")
+
+[node name="UtilityCabinet" type="MeshInstance3D" parent="Furniture"]
+position = Vector3(2.8, 0.93, 3.7)
+mesh = SubResource("Steel26")
+
+[node name="Body" type="StaticBody3D" parent="Furniture/UtilityCabinet"]
+
+[node name="Collision" type="CollisionShape3D" parent="Furniture/UtilityCabinet/Body"]
+shape = SubResource("Shape27")
+
+[node name="Stations" type="Node3D" parent="."]
+
+[node name="CommandBusPanel" type="MeshInstance3D" parent="Stations"]
+position = Vector3(-2.6, 1.37, 4.61)
+mesh = SubResource("Orange28")
+
+[node name="Body" type="StaticBody3D" parent="Stations/CommandBusPanel"]
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/CommandBusPanel/Body"]
+shape = SubResource("Shape29")
+
+[node name="DiagnosticTable" type="Node3D" parent="Stations"]
+position = Vector3(0, 0, -0.1)
+
+[node name="Plinth" type="MeshInstance3D" parent="Stations/DiagnosticTable"]
+position = Vector3(0, 0.4, 0)
+mesh = SubResource("Hull30")
+
+[node name="Rim" type="MeshInstance3D" parent="Stations/DiagnosticTable"]
+position = Vector3(0, 0.82, 0)
+mesh = SubResource("Orange31")
+
+[node name="Top" type="MeshInstance3D" parent="Stations/DiagnosticTable"]
+position = Vector3(0, 0.92, 0)
+mesh = SubResource("Steel32")
+
+[node name="Glass" type="MeshInstance3D" parent="Stations/DiagnosticTable"]
+position = Vector3(0, 0.995, 0)
+mesh = SubResource("Seal33")
+
+[node name="Body" type="StaticBody3D" parent="Stations/DiagnosticTable"]
+position = Vector3(0, 0.5, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/DiagnosticTable/Body"]
+shape = SubResource("Shape34")
+
+[node name="NavigationConsole" type="Node3D" parent="Stations"]
+position = Vector3(-2.1, 0, -3.6)
+
+[node name="Base" type="MeshInstance3D" parent="Stations/NavigationConsole"]
+position = Vector3(0, 0.43, -0.075)
+mesh = SubResource("Hull35")
+
+[node name="Desk" type="MeshInstance3D" parent="Stations/NavigationConsole"]
+position = Vector3(0, 0.92, 0)
+mesh = SubResource("Steel36")
+
+[node name="Display" type="MeshInstance3D" parent="Stations/NavigationConsole"]
+position = Vector3(0, 1.26, -0.22)
+rotation = Vector3(-0.23, 0, 0)
+mesh = SubResource("Seal37")
+
+[node name="Body" type="StaticBody3D" parent="Stations/NavigationConsole"]
+position = Vector3(0, 0.49, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/NavigationConsole/Body"]
+shape = SubResource("Shape38")
+
+[node name="Monitor" type="StaticBody3D" parent="Stations/NavigationConsole"]
+position = Vector3(0, 1.27, -0.22)
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/NavigationConsole/Monitor"]
+shape = SubResource("Shape39")
+
+[node name="FlightControlConsole" type="Node3D" parent="Stations"]
+position = Vector3(2.1, 0, -3.6)
+
+[node name="Base" type="MeshInstance3D" parent="Stations/FlightControlConsole"]
+position = Vector3(0, 0.43, -0.075)
+mesh = SubResource("Hull35")
+
+[node name="Desk" type="MeshInstance3D" parent="Stations/FlightControlConsole"]
+position = Vector3(0, 0.92, 0)
+mesh = SubResource("Steel36")
+
+[node name="Display" type="MeshInstance3D" parent="Stations/FlightControlConsole"]
+position = Vector3(0, 1.26, -0.22)
+rotation = Vector3(-0.23, 0, 0)
+mesh = SubResource("Seal37")
+
+[node name="Body" type="StaticBody3D" parent="Stations/FlightControlConsole"]
+position = Vector3(0, 0.49, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/FlightControlConsole/Body"]
+shape = SubResource("Shape38")
+
+[node name="Monitor" type="StaticBody3D" parent="Stations/FlightControlConsole"]
+position = Vector3(0, 1.27, -0.22)
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/FlightControlConsole/Monitor"]
+shape = SubResource("Shape39")
+
+[node name="CommunicationsConsole" type="Node3D" parent="Stations"]
+position = Vector3(-3.2, 0, -0.3)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Base" type="MeshInstance3D" parent="Stations/CommunicationsConsole"]
+position = Vector3(0, 0.43, -0.075)
+mesh = SubResource("Hull40")
+
+[node name="Desk" type="MeshInstance3D" parent="Stations/CommunicationsConsole"]
+position = Vector3(0, 0.92, 0)
+mesh = SubResource("Steel41")
+
+[node name="Display" type="MeshInstance3D" parent="Stations/CommunicationsConsole"]
+position = Vector3(0, 1.26, -0.22)
+rotation = Vector3(-0.23, 0, 0)
+mesh = SubResource("Seal42")
+
+[node name="Body" type="StaticBody3D" parent="Stations/CommunicationsConsole"]
+position = Vector3(0, 0.49, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/CommunicationsConsole/Body"]
+shape = SubResource("Shape43")
+
+[node name="Monitor" type="StaticBody3D" parent="Stations/CommunicationsConsole"]
+position = Vector3(0, 1.27, -0.22)
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/CommunicationsConsole/Monitor"]
+shape = SubResource("Shape44")
+
+[node name="SurveillanceConsole" type="Node3D" parent="Stations"]
+position = Vector3(3.2, 0, -0.3)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Base" type="MeshInstance3D" parent="Stations/SurveillanceConsole"]
+position = Vector3(0, 0.43, -0.075)
+mesh = SubResource("Hull40")
+
+[node name="Desk" type="MeshInstance3D" parent="Stations/SurveillanceConsole"]
+position = Vector3(0, 0.92, 0)
+mesh = SubResource("Steel41")
+
+[node name="Display" type="MeshInstance3D" parent="Stations/SurveillanceConsole"]
+position = Vector3(0, 1.26, -0.22)
+rotation = Vector3(-0.23, 0, 0)
+mesh = SubResource("Seal42")
+
+[node name="Body" type="StaticBody3D" parent="Stations/SurveillanceConsole"]
+position = Vector3(0, 0.49, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/SurveillanceConsole/Body"]
+shape = SubResource("Shape43")
+
+[node name="Monitor" type="StaticBody3D" parent="Stations/SurveillanceConsole"]
+position = Vector3(0, 1.27, -0.22)
+
+[node name="Collision" type="CollisionShape3D" parent="Stations/SurveillanceConsole/Monitor"]
+shape = SubResource("Shape44")
