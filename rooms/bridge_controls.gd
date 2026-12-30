@@ -10,6 +10,7 @@ var bridge
 var state
 var station := ""
 var feedback := ""
+var report_text := ""
 var buttons := HBoxContainer.new()
 var radio := AudioStreamPlayer.new()
 var inside := false
@@ -195,12 +196,17 @@ func close():
 			bridge.debris_pass()
 		room.sound.play_at("motor",bridge.to_global(Vector3(0,2,-4)),-14)
 
+func update_air():
+	var footer := ""
+	if station=="table" and state.scanned:
+		footer = "     •     "+room.bus.warning()+"     O₂ %.1f%%"%room.bus.oxygen
+	room.display.readout.text = report_text+footer
+
 func refresh():
 	update_camera()
-	room.display.readout.text = "O R B I T A L    /    02      •      "+NAMES[station].to_upper()
-	room.display.readout.text += "\n\n"+state.report(station)+"\n\n"+feedback+"\n\n[E] Close"
-	if station=="table" and state.scanned:
-		room.display.readout.text += "     •     "+room.bus.warning()
+	report_text = "O R B I T A L    /    02      •      "+NAMES[station].to_upper()
+	report_text += "\n\n"+state.report(station)+"\n\n"+feedback+"\n\n[E] Close"
+	update_air()
 	var requested := station+str(state.scanned)+str(feed.visible)
 	if layout==requested:
 		return

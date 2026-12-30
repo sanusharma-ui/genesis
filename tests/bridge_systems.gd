@@ -15,6 +15,9 @@ func _initialize():
 	cabin.pressure = 95
 	var state = cabin.command
 	state.online = true
+	for station in ["captain","comms","security","flight"]:
+		state.apply(station)
+	check(not state.clearance and not state.transmitted and not state.flight_test,"early actions blocked")
 	state.apply("table")
 	state.draft = [0,12,10]
 	state.apply("table")
@@ -33,6 +36,7 @@ func _initialize():
 	state.set_fault(state.Fault.REACTOR,false)
 	check(state.capacity>40 and not state.thrust_available(),"reactor independent of thrusters")
 	state.set_fault(state.Fault.THRUSTERS,false)
+	check(not state.holding,"failed recovery cannot arm autopilot")
 	state.apply("flight")
 	cabin.advance(45,false)
 	check(state.trajectory()=="STABLE","recovery after repairs")
@@ -47,7 +51,10 @@ func _initialize():
 	state.set_fault(state.Fault.ANTENNA,false)
 	state.apply("comms")
 	check(state.linked,"repaired antenna")
+	state.set_fault(state.Fault.ANTENNA,true)
+	check(not state.linked and not state.follow_up().is_empty(),"lost antenna reinstates repair task")
 	state.set_fault(state.Fault.REACTOR,true)
+	check(not state.holding,"reactor trip suspends control")
 	check(state.allocated==[15,5,8] and not state.ready(),"safe reactor fallback")
 	print("Bridge systems failures = ",errors)
 	quit(1 if errors else 0)

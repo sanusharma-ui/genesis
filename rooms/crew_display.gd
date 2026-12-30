@@ -106,6 +106,8 @@ func update(dt: float) -> void:
 	var air := "%.1f kPa     O₂  %.1f%%" % [bus.pressure,bus.oxygen]
 	if bus.oxygen_shortfall() and mode=="":
 		room.status.text = air+"   /   "+bus.warning()
+	if mode=="bridge" and room.command.station=="table":
+		room.command.update_air()
 	var power := "28 V" if bus.powered() else "OFFLINE"
 	var hatch := "OPEN" if bus.released else ("READY" if bus.can_release() else "LOCKED")
 	room.props.terminal.text = "01    /    UPS     •     "+air+"\nREACTOR   "+("OFF" if bus.command.faults[bus.command.Fault.REACTOR] else "ONLINE")+"     /     A1   "+power+"\n"+bus.warning()

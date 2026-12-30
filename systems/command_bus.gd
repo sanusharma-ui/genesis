@@ -11,6 +11,7 @@ var faults := [true,true,true,true]
 var online := false
 var drift := 0.35
 var linked := false
+var holding := false
 var capacity: int:
 	get: return EMERGENCY if faults[Fault.REACTOR] else LIMIT[0]+LIMIT[1]+LIMIT[2]
 
@@ -20,6 +21,8 @@ func set_fault(system: Fault, failed: bool):
 	faults[system] = failed
 	if system == Fault.ANTENNA and failed:
 		linked = false
+	if failed and system in [Fault.REACTOR,Fault.THRUSTERS]:
+		holding = false
 	# Preserve the essential startup distribution after a reactor trip.
 	if allocated[0]+allocated[1]+allocated[2] > capacity:
 		allocated = [15,5,8]
@@ -40,13 +43,14 @@ func advance(dt: float):
 	if online:
 		var previous := trajectory()
 		# Unitless trend for the simulation. A diagnostic alone cannot correct drift.
-		var holding := thrust_available() and flight_test
+		if not thrust_available():
+			holding = false
 		drift = move_toward(drift,0.0 if holding else 1.0,dt*(.04 if holding else .002))
 		if trajectory()!=previous:
 			telemetry_changed.emit()
 
 func trajectory() -> String:
-	if thrust_available() and flight_test:
+	if thrust_available() and holding:
 		return "STABLE" if drift < .05 else "CORRECTING"
 	return "DECAY" if drift >= .3 else "DRIFT"
 
@@ -127,6 +131,8 @@ func apply(station: String) -> String:
 			if draft[0]+draft[1]+draft[2] > capacity:
 				return "Over budget. Last safe allocation retained."
 			allocated = draft.duplicate()
+			if not thrust_available():
+				holding = false
 			return "Distribution saved. " + objective()
 		"nav","flight":
 			if not scanned or allocated[2] < MINIMUM[2]:
@@ -135,6 +141,7 @@ func apply(station: String) -> String:
 				navigation_test = true
 				return trajectory()+"   /   "+propulsion()
 			flight_test = true
+			holding = thrust_available()
 			return trajectory()+"   /   "+propulsion()
 		"comms":
 			if not ready():
@@ -176,7 +183,7 @@ func report(station: String) -> String:
 		"nav":
 			return "Trajectory   /   "+(trajectory() if navigation_test else "Test required")+"\nPropulsion   /   "+propulsion()+"\n\n[Enter]  Analyze trajectory"
 		"flight":
-			return "Attitude hold   /   "+("ACTIVE" if flight_test and thrust_available() else "SUSPENDED")+"\nRecovery   /   "+(propulsion() if flight_test else "Unchecked")+"\n\n[Enter]  Test recovery"
+			return "Attitude hold   /   "+("ACTIVE" if holding else "SUSPENDED")+"\nRecovery   /   "+(propulsion() if flight_test else "Unchecked")+"\n\n[Enter]  Test recovery"
 		"comms":
 			return "DISTRESS   /   CH 0%d      Carrier %d%%\n%s\n\n[← →]  Tune     [Enter]  Transmit SOS" % [channel,100-abs(channel-6)*18,zone_status(5)]
 		"security":

@@ -45,6 +45,7 @@ func run() -> void:
 	room.bus.link = room.bus.Link.REPLACED
 	room.bus.sealed = true
 	room.bus.equalizing = true
+	room.bus.pressure = room.bus.TRANSIT_KPA
 	room.bus.released = true
 	room.player.waking = 0
 	room.gloves.wake = 0
@@ -135,6 +136,10 @@ func check_bridge() -> void:
 	tap(KEY_B)
 	await walk_to(bridge.to_global(Vector3(1.65,0,3.2)))
 	await visit("captain",Vector3(0,0,3.2),Vector3(0,1,2))
+	tap(KEY_SPACE)
+	check(room.command.radio.stream_paused,"pause log")
+	tap(KEY_SPACE)
+	check(not room.command.radio.stream_paused,"resume log")
 	click_button("Confirm")
 	await wait_frames(3)
 	check(state.clearance,"engineering clearance")
