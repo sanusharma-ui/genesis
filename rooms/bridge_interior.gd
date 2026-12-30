@@ -11,6 +11,7 @@ func _ready():
 	_viewport()
 	_lighting()
 	_furniture()
+	_stations()
 	kit.bake()
 
 func _deck():
@@ -167,3 +168,94 @@ func _furniture():
 		kit.part(Vector3(0,y,.32),Vector3(.32,.047,.049),"safety")
 	kit.label(Vector3(0,1.783,.27),"S P A R E S     /     B - 2",.00136)
 	kit.origin = Transform3D.IDENTITY
+
+var screens := {}
+var breaker: Label3D
+var lever := Node3D.new()
+var schematic := Node3D.new()
+var titles := ["NAVIGATION", "FLIGHT CONTROL", "COMMUNICATIONS", "SURVEILLANCE"]
+
+func _stations():
+	var index := 0
+	for station in $Stations.get_children():
+		if station is MeshInstance3D:
+			station.mesh = null
+		for piece in station.get_children():
+			if piece is MeshInstance3D:
+				piece.hide()
+		if not station.name.ends_with("Console"):
+			continue
+		kit.origin = station.transform
+		var width := 1.8 if index > 1 else 2.0
+		kit.part(Vector3(0,.45,-.11),Vector3(width-.18,.82,.48),"paint",.09)
+		kit.part(Vector3(0,.4,.138),Vector3(width-.31,.57,.057),"graphite",.048)
+		for s in SIDES:
+			var x := s*(width*.5-.152)
+			kit.part(Vector3(x,.473,-.036),Vector3(.205,.906,.633),"steel",.046)
+			kit.part(Vector3(x,.44,.288),Vector3(.118,.54,.035),"graphite")
+			kit.part(Vector3(x,.775,.29),Vector3(.092,.095,.052),"safety")
+			kit.part(Vector3(x,.084,0),Vector3(.284,.137,.7),"graphite")
+			for i in 8:
+				kit.part(Vector3(s*.36,.231+i*.046,.177),Vector3(.41,.019,.023),"steel")
+		kit.part(Vector3(0,.915,0),Vector3(width,.128,.744),"steel",.039)
+		kit.part(Vector3(0,.885,.379),Vector3(width-.28,.061,.035),"rubber")
+		kit.part(Vector3(0,1.267,-.226),Vector3(width-.1,.654,.17),"graphite",.076,Vector3(-.23,0,0))
+		for s in SIDES:
+			kit.part(Vector3(s*(width*.5-.082),1.297,-.19),Vector3(.067,.51,.181),"safety",.03,Vector3(-.23,0,0))
+			kit.part(Vector3(s*.536,1.596,-.25),Vector3(.311,.031,.066),"led")
+		for j in 3:
+			var x := (j-1)*(width-.31)/3
+			kit.part(Vector3(x,1.269,-.136),Vector3((width-.35)/3,.515,.051),"steel",.03,Vector3(-.23,0,0))
+			kit.part(Vector3(x,1.273,-.108),Vector3((width-.446)/3,.468,.029),"glass",.02,Vector3(-.23,0,0))
+			kit.part(Vector3(x,.993,.141),Vector3((width-.4)/3,.352,.034),"graphite",.035,FLAT)
+			for k in 6:
+				for row in 3:
+					var finish: String = ["paint","steel","steel","rubber","steel","safety"][(row+k+j)%6]
+					kit.part(Vector3(x+(k-2.5)*.063,1.023,.045+row*.087),Vector3(.05,.06,.037),finish,.008,FLAT)
+				kit.part(Vector3(x+(k-2.5)*.063,1.018,.279),Vector3(.036,.014,.02),"led" if k==0 else "paint",.005,FLAT)
+		for s in SIDES:
+			kit.part(Vector3(s*(width*.5-.075),1.026,.187),Vector3(.089,.089,.104),"rubber",.042,FLAT)
+		kit.label(Vector3(0,.796,.167),titles[index],.0022)
+		kit.label(Vector3(0,1.55,-.175),titles[index]+"   /   0"+str(index+1),.00116)
+		screens[station.name] = kit.label(Vector3(0,1.277,-.078),"STANDBY",.00128,"led",-.23)
+		index += 1
+	_table()
+	kit.origin = Transform3D(Basis(Vector3.UP,PI),$Stations/CommandBusPanel.position)
+	kit.part(Vector3.ZERO,Vector3(1.02,1.18,.38),"safety",.089)
+	kit.part(Vector3(0,0,.201),Vector3(.914,1.047,.095),"graphite",.065)
+	kit.label(Vector3(0,.423,.258),"C B  -  0 2     /     COMMAND",.00158)
+	breaker = kit.label(Vector3(0,.265,.26),"BUS OPEN",.00186,"alarm")
+	for s in SIDES:
+		kit.part(Vector3(.273*s,-.096,.312),Vector3(.08,.52,.16),"steel")
+		kit.part(Vector3(.273*s,-.096,.4),Vector3(.025,.388,.029),"rubber")
+	add_child(lever)
+	lever.transform = kit.origin * Transform3D(Basis.IDENTITY,Vector3(0,-.266,.396))
+	var bar := MeshInstance3D.new()
+	bar.mesh = BoxMesh.new()
+	bar.mesh.size = Vector3(.622,.097,.086)
+	bar.material_override = kit.finishes.safety
+	lever.add_child(bar)
+	kit.origin = Transform3D.IDENTITY
+
+func _table():
+	kit.origin = $Stations/DiagnosticTable.transform
+	kit.part(Vector3(0,.114,0),Vector3(1.61,.981,.201),"graphite",.155,FLAT)
+	kit.part(Vector3(0,.476,0),Vector3(1.413,.826,.657),"steel",.112,FLAT)
+	for s in SIDES:
+		kit.part(Vector3(0,.452,s*.422),Vector3(.957,.424,.051),"graphite",.034)
+		for i in 8:
+			kit.part(Vector3(0,.32+i*.043,s*.456),Vector3(.737,.019,.02),"paint")
+		for t in SIDES:
+			kit.part(Vector3(s*.597,.497,t*.404),Vector3(.064,.554,.066),"safety")
+			kit.part(Vector3(s*.63,.866,t*.507),Vector3(.137,.096,.064),"led")
+	for layer in [[.797,1.53,.912,.111,"graphite"],[.87,1.65,1.058,.106,"paint"],
+			[.943,1.7,1.1,.089,"titanium"],[.988,1.577,.982,.038,"rubber"],[1.007,1.482,.891,.024,"glass"]]:
+		kit.part(Vector3(0,layer[0],0),Vector3(layer[1],layer[2],layer[3]),layer[4],.113,FLAT)
+	for s in SIDES:
+		kit.part(Vector3(s*.802,.999,0),Vector3(.075,.494,.038),"safety",.017,FLAT)
+		for j in 6:
+			kit.part(Vector3(s*.802,1.027,j*.067-.168),Vector3(.054,.045,.032),"graphite",.01,FLAT)
+	kit.label(Vector3(0,1.025,.344),"O R B I T A L    /    DIAGNOSTICS",.00147,"white",-PI/2)
+	add_child(schematic)
+	schematic.transform = kit.origin
+	schematic.visible = false
