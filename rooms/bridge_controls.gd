@@ -1,0 +1,173 @@
+extends RefCounted
+
+const NAMES := {
+	"breaker":"Command bus", "table":"Station diagnostics", "captain":"Captain’s station",
+	"nav":"Navigation", "flight":"Flight control", "comms":"Communications",
+	"security":"Surveillance", "stores":"Battery cabinet", "window":"Observation glass"
+}
+var room
+var bridge
+var state
+var station := ""
+var feedback := ""
+var buttons := HBoxContainer.new()
+var radio := AudioStreamPlayer.new()
+var inside := false
+var layout := ""
+
+func install(owner):
+	room = owner
+	bridge = room.get_node("CommandCenter")
+	state = room.bus.command
+	room.add_child(radio)
+	radio.volume_db = -6
+	var targets := {
+		"Stations/CommandBusPanel":"breaker", "Stations/DiagnosticTable":"table",
+		"Furniture/CaptainChair":"captain", "Furniture/UtilityCabinet":"stores",
+		"Stations/NavigationConsole":"nav", "Stations/FlightControlConsole":"flight",
+		"Stations/CommunicationsConsole":"comms", "Stations/SurveillanceConsole":"security",
+		"Architecture/PanoramicViewport":"window"
+	}
+	for path in targets:
+		for body in bridge.get_node(path).find_children("*","StaticBody3D",true,false):
+			room.focus.bind(body,"bridge_"+targets[path])
+	room.get_node("HUD").add_child(buttons)
+	buttons.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	buttons.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	buttons.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	buttons.offset_bottom = -32
+	buttons.hide()
+
+func update_location():
+	var here: bool = room.player.global_position.z >= 5.3
+	if here != inside:
+		inside = here
+		if inside:
+			room.display.notice("02   /   "+state.objective(),6)
+		else:
+			room.display.notice(room.display.objective())
+
+func hint(id: String) -> String:
+	return "[E]   "+NAMES[id.trim_prefix("bridge_")]
+
+func interact(id: String):
+	var key := id.trim_prefix("bridge_")
+	room.gloves.reach = 1
+	room.sound.play_at("snap",room.aim.get_collision_point(),-10)
+	match key:
+		"window":
+			room.display.notice("Observation glass   /   Pressure seal intact")
+		"stores":
+			if not state.spare_taken and room.gear.take("cells"):
+				state.spare_taken = true
+				room.display.notice("Spare battery collected   /   [R] Replace pack")
+			else:
+				room.display.notice("Cabinet empty" if state.spare_taken else "Spare already equipped")
+		"breaker":
+			if not state.online:
+				if not room.bus.powered() and not room.bridge_preview:
+					room.display.notice("Emergency feed unavailable   /   Restore A1")
+					return
+				state.online = true
+				bridge.sync(state)
+				room.sound.play_at("online",bridge.lever.global_position)
+			room.display.notice("Command bus online   /   "+state.objective())
+		_:
+			if not state.online:
+				room.display.notice(state.objective())
+				return
+			station = key
+			state.draft = state.allocated.duplicate()
+			feedback = ""
+			room.focus.cancel()
+			room.display.show("bridge")
+			room.status.hide()
+			if station=="captain" and state.evidence:
+				radio.stream = preload("res://rooms/audio/captain.wav")
+				radio.play()
+			room.player.set_process_input(false)
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			refresh()
+
+func close():
+	radio.stop()
+	radio.stream_paused = false
+	layout = ""
+	room.status.show()
+	station = ""
+	for child in buttons.get_children():
+		child.queue_free()
+	buttons.hide()
+	room.display.show("")
+	room.player.set_process_input(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	room.display.notice(state.objective())
+
+func refresh():
+	room.display.readout.text = "O R B I T A L    /    02      •      "+NAMES[station].to_upper()
+	room.display.readout.text += "\n\n"+state.report(station)+"\n\n"+feedback+"\n\n[E] Close"
+	var requested := station+str(state.scanned)
+	if layout==requested:
+		return
+	layout = requested
+	for child in buttons.get_children():
+		buttons.remove_child(child)
+		child.queue_free()
+	if station == "table" and state.scanned:
+		add_button("↑",KEY_UP)
+		add_button("↓",KEY_DOWN)
+		add_button("Sector",KEY_Q)
+		add_button("Reset",KEY_R)
+	if station in ["security","comms"] or (station=="table" and state.scanned):
+		add_button("◀",KEY_LEFT)
+		add_button("▶",KEY_RIGHT)
+	if station=="captain" and state.evidence:
+		add_button("Play / pause",KEY_SPACE)
+	add_button("Confirm",KEY_ENTER)
+	add_button("Close",KEY_ESCAPE)
+	buttons.show()
+
+func add_button(caption: String, code: Key):
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(62,38)
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(command.bind(code))
+	buttons.add_child(button)
+
+func command(code: Key):
+	if station.is_empty():
+		return
+	feedback = ""
+	match code:
+		KEY_SPACE:
+			if station=="captain" and state.evidence:
+				if radio.playing:
+					radio.stream_paused = not radio.stream_paused
+				else:
+					radio.play()
+		KEY_ESCAPE,KEY_E:
+			close()
+			return
+		KEY_UP,KEY_DOWN:
+			state.selected = wrapi(state.selected+(1 if code==KEY_DOWN else -1),0,3)
+		KEY_LEFT,KEY_RIGHT:
+			state.adjust(station,1 if code==KEY_RIGHT else -1)
+		KEY_Q:
+			state.zone = (state.zone+1)%6
+		KEY_R:
+			state.draft = state.allocated.duplicate()
+		KEY_ENTER,KEY_KP_ENTER:
+			var first_scan: bool = not state.scanned
+			feedback = state.apply(station)
+			if station=="comms" and state.ready() and state.channel==6:
+				radio.stream = preload("res://rooms/audio/relay.wav")
+				radio.play()
+			if first_scan and state.scanned:
+				bridge.debris_pass()
+				room.sound.play_at("motor",bridge.to_global(Vector3(0,2,-4)),-14)
+		_:
+			return
+	room.sound.play_at("snap",room.player.camera.global_position,-18)
+	bridge.sync(state)
+	refresh()

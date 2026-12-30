@@ -81,7 +81,7 @@ func apply(station: String) -> String:
 			if channel != 6:
 				return "No carrier. Tune toward the strongest signal."
 			transmitted = true
-			return "RELAY   /   …your position…   [signal lost]   •   Antenna fault"
+			return "RELAY   /   Orbital station… losing your signal… repeat your position. [signal lost]"
 		"security":
 			if not transmitted or not ready():
 				return objective()

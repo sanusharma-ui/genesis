@@ -61,6 +61,8 @@ func show(id: String) -> void:
 	refresh = 0
 
 func objective() -> String:
+	if room.command.inside:
+		return room.bus.command.objective()
 	var bus = room.bus
 	if bus.arrived:
 		return "Transit reached   /   Reactor remains offline"
@@ -114,7 +116,7 @@ func update(dt: float) -> void:
 		if gear.charge < 15:
 			wrist.text += "CELL LOW   /   [R] Replace pack\n"
 		wrist.text += bus.warning()+"\n\n"+goal+"\n\n"+"\n".join(items)+"\n\n[Tab] Lower"
-	if mode == "":
+	if mode == "" or mode == "bridge":
 		return
 	var contents: String = RECORDS.get(mode,"")
 	if mode == "terminal":

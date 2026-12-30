@@ -23,6 +23,7 @@ var diagnosed := false
 var locker_open := false
 var trip_delay := -1.0
 var bridge_preview := false
+var command := preload("res://rooms/bridge_controls.gd").new()
 
 func _ready() -> void:
 	aim.add_exception(player)
@@ -47,9 +48,15 @@ func _ready() -> void:
 	panel.sync(bus)
 	gloves.install(player.camera)
 	display.install(self)
+	command.install(self)
 	props.power(self,false,false)
 	display.notice("Reactor shutdown   /   Pressure falling      WASD  Move     Mouse or arrows  Look",7)
 	sound.announce("wake")
+
+func _input(event: InputEvent) -> void:
+	if command.station != "" and event is InputEventKey and event.pressed and not event.echo:
+		command.command(event.keycode)
+		get_viewport().set_input_as_handled()
 
 # Temporary Room 02 shortcut. Remove this handler once the bridge is complete.
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -67,6 +74,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	player.velocity = Vector3.ZERO
 	player.camera.rotation = Vector3.ZERO
 	player.waking = 0.0
+	gloves.wake = 0.0
 	player.shock = 0.0
 	player.reset_physics_interpolation()
 	display.notice("DEV    /    02    Command Center")
@@ -82,6 +90,8 @@ func _target() -> String:
 	return id
 
 func _hint(id: String) -> String:
+	if id.begins_with("bridge_"):
+		return command.hint(id)
 	if id == "":
 		return ""
 	if gear.NAMES.has(id):
@@ -133,7 +143,10 @@ func _interact() -> void:
 		display.show("")
 		return
 	var id := _target()
-	if id == "terminal" or display.RECORDS.has(id):
+	if id.begins_with("bridge_"):
+		get_viewport().set_input_as_handled()
+		command.interact(id)
+	elif id == "terminal" or display.RECORDS.has(id):
 		diagnosed = diagnosed or id=="terminal"
 		display.show(id)
 	elif id=="locker" and diagnosed and not locker_open:
@@ -190,6 +203,7 @@ func _finish(id: String) -> void:
 		display.notice(display.objective())
 
 func _physics_process(dt: float) -> void:
+	command.update_location()
 	prompt.text = ""
 	if not player.controls_active:
 		focus.cancel()
