@@ -6,6 +6,10 @@ var dial: Label3D
 var tools := {}
 var reach := 0.0
 var wake := 2.8
+var press_left := 0.0
+
+func press_control():
+	press_left = .42
 
 func install(camera) -> void:
 	for side in [-1,1]:
@@ -45,11 +49,14 @@ func animate(dt: float, gear, bus, holding: bool, motion: float, clearance: floa
 	wake = maxf(0,wake-dt)
 	reach = move_toward(reach,1 if holding else 0,dt*5)
 	var lift := smoothstep(0,1.4,wake)
+	press_left = maxf(0,press_left-dt)
+	var stroke := sin(PI*press_left/.42)
 	var left := Vector3(-.19,-.26,-.32).lerp(Vector3(-.056,-.108,-.30),float(gear.wrist))
 	var right := Vector3(.19,-.26,-.315)
 	if gear.tool or gear.lit:
 		right.y = -.15
 	right += Vector3(-.097,.094,-.09)*reach
+	right += Vector3(-.145,.143,-.123)*stroke
 	tools.driver.rotation.x = lerpf(-1.03,-1.52,reach)
 	for i in 2:
 		var arm: Node3D = arms[i]
@@ -59,7 +66,7 @@ func animate(dt: float, gear, bus, holding: bool, motion: float, clearance: floa
 		arm.scale = Vector3.ONE*factor
 		arm.position = arm.position.lerp(pos*factor,1-exp(-dt*12))
 		arm.rotation.y = (.65 if i==0 else -.22) * (1-reach)
-		arm.rotation.x = lift*.34 + (.08*reach if i==1 else 0.0)
+		arm.rotation.x = lift*.34 + (.08*reach-.28*stroke if i==1 else 0.0)
 		arm.rotation.z = (1 if i==0 else -1)*.21 + (.18*sin(gear.elapsed*27)*reach if i==1 else 0.0)
 	watch.visible = gear.items.has("wrist")
 	dial.text = "AIR  %.1f kPa\nO2   %.1f %%\nSpO2  %d %%\nDC   %d %%" % [bus.pressure,bus.oxygen,bus.saturation,gear.charge]

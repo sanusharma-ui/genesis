@@ -176,8 +176,33 @@ func _furniture():
 var screens := {}
 var breaker: Label3D
 var lever := Node3D.new()
+var guard := Node3D.new()
+var keys := {}
+var last_press: Tween
+var pressed: Node3D
 var schematic := Node3D.new()
 var titles := ["NAVIGATION", "FLIGHT CONTROL", "COMMUNICATIONS", "SURVEILLANCE"]
+
+func _moving_part(parent: Node3D, at: Vector3, size: Vector3, finish: String) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = BoxMesh.new()
+	mesh.mesh.size = size
+	mesh.position = at
+	mesh.material_override = kit.finishes[finish]
+	parent.add_child(mesh)
+	return mesh
+
+func press_key(id: String):
+	if not keys.has(id):
+		return
+	if last_press and last_press.is_valid():
+		last_press.kill()
+		pressed.position.y = pressed.get_meta("rest")
+	pressed = keys[id]
+	var rest: float = pressed.get_meta("rest")
+	last_press = create_tween()
+	last_press.tween_property(pressed,"position:y",rest-.017,.065)
+	last_press.tween_property(pressed,"position:y",rest,.135).set_trans(Tween.TRANS_SINE)
 
 func _stations():
 	var index := 0
@@ -190,6 +215,9 @@ func _stations():
 		if not station.name.ends_with("Console"):
 			continue
 		kit.origin = station.transform
+		var button := _moving_part(station,Vector3(0,1.033,.294),Vector3(.094,.041,.056),"ice")
+		button.set_meta("rest",button.position.y)
+		keys[["nav","flight","comms","security"][index]] = button
 		var width := 1.8 if index > 1 else 2.0
 		kit.part(Vector3(0,.45,-.11),Vector3(width-.18,.82,.48),"paint",.09)
 		kit.part(Vector3(0,.4,.138),Vector3(width-.31,.57,.057),"graphite",.048)
@@ -245,6 +273,12 @@ func _stations():
 	for s in SIDES:
 		kit.part(Vector3(.273*s,-.096,.312),Vector3(.08,.52,.16),"steel")
 		kit.part(Vector3(.273*s,-.096,.4),Vector3(.025,.388,.029),"rubber")
+	add_child(guard)
+	guard.position = Vector3(-2.6,1.544,4.127)
+	for s in SIDES:
+		_moving_part(guard,Vector3(.341*s,-.287,0),Vector3(.042,.586,.045),"steel")
+	_moving_part(guard,Vector3(0,-.561,0),Vector3(.699,.055,.057),"safety")
+	_moving_part(guard,Vector3(0,-.021,0),Vector3(.764,.041,.053),"graphite")
 	add_child(lever)
 	lever.transform = kit.origin * Transform3D(Basis.IDENTITY,Vector3(0,-.266,.396))
 	var bar := MeshInstance3D.new()
@@ -273,6 +307,9 @@ func _table():
 		for j in 6:
 			kit.part(Vector3(s*.802,1.027,j*.067-.168),Vector3(.054,.045,.032),"graphite",.01,FLAT)
 	kit.label(Vector3(0,1.025,.344),"O R B I T A L    /    DIAGNOSTICS",.00147,"white",-PI/2)
+	var activate := _moving_part($Stations/DiagnosticTable,Vector3(.648,1.041,.343),Vector3(.1,.045,.062),"ice")
+	activate.set_meta("rest",activate.position.y)
+	keys.table = activate
 	add_child(schematic)
 	schematic.transform = kit.origin
 	schematic.visible = false
@@ -344,6 +381,7 @@ func sync(bus):
 		breaker.text = "BUS CLOSED"
 		breaker.modulate = Color("69efff")
 		var boot := create_tween()
+		boot.tween_property(guard,"rotation:x",1.82,.29).set_trans(Tween.TRANS_SINE)
 		boot.tween_property(lever,"position:y",1.449,.26)
 		boot.tween_property($Lighting/TableFill,"light_energy",1.46,.35)
 		for meter in meters:

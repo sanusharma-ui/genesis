@@ -75,7 +75,8 @@ func hint(id: String) -> String:
 
 func interact(id: String):
 	var key := id.trim_prefix("bridge_")
-	room.gloves.reach = 1
+	room.gloves.press_control()
+	bridge.press_key(key)
 	room.sound.play_at("snap",room.aim.get_collision_point(),-10)
 	match key:
 		"window":
@@ -199,6 +200,8 @@ func command(code: Key):
 		KEY_R:
 			state.draft = state.allocated.duplicate()
 		KEY_ENTER,KEY_KP_ENTER:
+			room.gloves.press_control()
+			bridge.press_key(station)
 			var first_scan: bool = not state.scanned
 			feedback = state.apply(station)
 			if station=="comms" and state.ready() and state.channel==6 and not state.linked:
