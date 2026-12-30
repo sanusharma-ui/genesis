@@ -93,31 +93,13 @@ func press(duration := 0.0) -> void:
 	key(KEY_E,false)
 	await wait_frames(2)
 
+func check_bridge() -> void:
+	await walk_bridge()
+
 func run() -> void:
 	room = load("res://rooms/room_01_crew_quarters.tscn").instantiate()
 	root.add_child(room)
 	await wait_frames(32)
-	if "--bridge-preview" in OS.get_cmdline_user_args():
-		tap(KEY_P)
-		await wait_frames(5)
-		var entry: Marker3D = room.get_node("CommandCenter/EntryMarker")
-		check(room.player.global_position.distance_to(entry.global_position) < .02, "P reaches bridge")
-		check(room.player.camera.global_basis.z.dot(entry.global_basis.z) > .99, "face viewport")
-		check(room.player.waking == 0 and room.player.is_on_floor(), "awake on bridge deck")
-		check(not room.bus.released and not room.bus.arrived, "preserve cabin progress")
-		key(KEY_W,true)
-		await wait_frames(15)
-		key(KEY_W,false)
-		check(entry.to_local(room.player.global_position).z < -.4, "walk after jump")
-		for source in room.sound.get_children():
-			source.stop()
-		await wait_frames(10)
-		OS.delay_msec(180)
-		room.queue_free()
-		await create_timer(.35).timeout
-		print("Bridge preview failures = ",errors)
-		quit(1 if errors else 0)
-		return
 	await shot("wake")
 	await wait_frames(148)
 	await shot("wide")
@@ -235,7 +217,7 @@ func run() -> void:
 	key(KEY_W,false)
 	check(bus.arrived,"walk into corridor")
 	check(gear.reserve<240,"mask consumption")
-	await walk_bridge()
+	await check_bridge()
 	bus.link = bus.Link.BLOWN
 	bus.advance(400,false)
 	check(bus.saturation==72 and bus.pressure==59,"hypoxia")

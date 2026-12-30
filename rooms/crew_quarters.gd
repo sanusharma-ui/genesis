@@ -22,7 +22,6 @@ var sound := preload("res://rooms/cabin_audio.gd").new()
 var diagnosed := false
 var locker_open := false
 var trip_delay := -1.0
-var bridge_preview := false
 var command := preload("res://rooms/bridge_controls.gd").new()
 
 func _ready() -> void:
@@ -64,27 +63,6 @@ func _input(event: InputEvent) -> void:
 			command.toggle_motion()
 		elif event.keycode==KEY_B:
 			command.toggle_graphics()
-
-# Temporary Room 02 shortcut. Remove this handler once the bridge is complete.
-func _unhandled_key_input(event: InputEvent) -> void:
-	if not OS.has_feature("editor") or not player.controls_active:
-		return
-	if not (event is InputEventKey and event.pressed and not event.echo
-			and event.keycode == KEY_P and not event.is_command_or_control_pressed()
-			and not event.alt_pressed and not event.shift_pressed):
-		return
-	get_viewport().set_input_as_handled()
-	focus.cancel()
-	display.show("")
-	bridge_preview = not bus.released
-	player.global_transform = $CommandCenter/EntryMarker.global_transform
-	player.velocity = Vector3.ZERO
-	player.camera.rotation = Vector3.ZERO
-	player.waking = 0.0
-	gloves.wake = 0.0
-	player.shock = 0.0
-	player.reset_physics_interpolation()
-	display.notice("DEV    /    02    Command Center")
 
 func _target() -> String:
 	var id := focus.target(aim)
@@ -233,9 +211,7 @@ func _physics_process(dt: float) -> void:
 	var masked := gear.masked
 	var charge := gear.charge
 	gear.advance(dt)
-	# A development jump bypasses the cabin repair and its air supply.
-	if not bridge_preview:
-		bus.advance(dt,gear.masked)
+	bus.advance(dt,gear.masked)
 	if charge >= 15 and gear.charge < 15:
 		display.notice("Light below 15%    /    [R] Replace pack")
 	if lit and not gear.lit:

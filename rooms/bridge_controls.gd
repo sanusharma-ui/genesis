@@ -131,7 +131,7 @@ func interact(id: String):
 				room.display.notice("Cabinet empty" if state.spare_taken else "Spare already equipped")
 		"breaker":
 			if not state.online:
-				if not room.bus.powered() and not room.bridge_preview:
+				if not room.bus.powered():
 					room.display.notice("Emergency feed unavailable   /   Restore A1")
 					return
 				state.online = true
