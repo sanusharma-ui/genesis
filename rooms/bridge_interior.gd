@@ -13,6 +13,7 @@ func _ready():
 	_furniture()
 	_stations()
 	kit.bake()
+	_projector()
 
 func _deck():
 	for i in 10:
@@ -74,8 +75,10 @@ func _pressure_shell():
 	kit.label(Vector3(0,2.83,.33),"01   /   CREW QUARTERS",.0028,"white")
 	kit.origin = Transform3D.IDENTITY
 
+var pane: ShaderMaterial
+
 func _viewport():
-	var pane := ShaderMaterial.new()
+	pane = ShaderMaterial.new()
 	pane.shader = preload("res://rooms/orbital_glass.gdshader")
 	for bay in $Architecture/PanoramicViewport.get_children():
 		var w: float = bay.get_node("Sill").mesh.size.x-.09
@@ -218,6 +221,19 @@ func _stations():
 		kit.label(Vector3(0,.796,.167),titles[index],.0022)
 		kit.label(Vector3(0,1.55,-.175),titles[index]+"   /   0"+str(index+1),.00116)
 		screens[station.name] = kit.label(Vector3(0,1.277,-.078),"STANDBY",.00128,"led",-.23)
+		for s in SIDES:
+			var panel := MeshInstance3D.new()
+			panel.mesh = QuadMesh.new()
+			panel.mesh.size = Vector2((width-.505)/3,.425)
+			panel.material_override = ShaderMaterial.new()
+			panel.material_override.shader = preload("res://rooms/instrument.gdshader")
+			panel.material_override.set_shader_parameter("instrument",1 if s>0 else index/2*2)
+			panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			panel.rotation.x = -.23
+			panel.position = Vector3(s*(width-.31)/3,1.278,-.086)
+			station.add_child(panel)
+			panel.visible = false
+			meters.append(panel)
 		index += 1
 	_table()
 	kit.origin = Transform3D(Basis(Vector3.UP,PI),$Stations/CommandBusPanel.position)
@@ -259,3 +275,95 @@ func _table():
 	add_child(schematic)
 	schematic.transform = kit.origin
 	schematic.visible = false
+
+var meters: Array[MeshInstance3D] = []
+var zone_labels: Array[Label3D] = []
+var powered := false
+
+func _projector():
+	var lines := ImmediateMesh.new()
+	var wire := MeshInstance3D.new()
+	wire.mesh = lines
+	wire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	schematic.add_child(wire)
+	var laser := StandardMaterial3D.new()
+	laser.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	laser.albedo_color = Color("56e6ff")
+	lines.surface_begin(Mesh.PRIMITIVE_LINES,laser)
+	for i in 6:
+		var center := Vector3(((i%3)-1)*.392,1.165,-.15 if i<3 else .15)
+		var number := Label3D.new()
+		number.text = "0"+str(i+1)
+		number.position = center+Vector3.UP*.105
+		number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		number.pixel_size = .0014
+		number.outline_size = 2
+		schematic.add_child(number)
+		zone_labels.append(number)
+		for j in 8:
+			var corner := Vector3(.145 if j&1 else -.145,.057 if j&2 else -.057,.09 if j&4 else -.09)
+			for axis in 3:
+				if j & (1<<axis):
+					continue
+				lines.surface_add_vertex(center+corner)
+				corner[axis] *= -1
+				lines.surface_add_vertex(center+corner)
+				corner[axis] *= -1
+		lines.surface_add_vertex(center)
+		lines.surface_add_vertex(Vector3(center.x,center.y,0))
+	lines.surface_add_vertex(Vector3(-.56,1.165,0))
+	lines.surface_add_vertex(Vector3(.56,1.165,0))
+	# Pressure collars around the central spine and docking ports.
+	for offset in [-.53,-.5,-.201,-.19,.19,.201,.5,.53]:
+		for j in 24:
+			for k in [j,j+1]:
+				var a: float = TAU*k/24
+				lines.surface_add_vertex(Vector3(offset,1.165+.074*sin(a),.074*cos(a)))
+	for s in SIDES:
+		for j in 9:
+			var x := s*(.516+j*.018)
+			lines.surface_add_vertex(Vector3(x,1.165,-.19))
+			lines.surface_add_vertex(Vector3(x,1.165,.19))
+		for j in 5:
+			lines.surface_add_vertex(Vector3(s*.516,1.165,j*.095-.19))
+			lines.surface_add_vertex(Vector3(s*.66,1.165,j*.095-.19))
+	lines.surface_end()
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(0,1.29,0)
+	glow.light_color = Color("43d9ff")
+	glow.light_energy = .68
+	glow.omni_range = 1.47
+	schematic.add_child(glow)
+
+func sync(bus):
+	if not bus.online:
+		return
+	if not powered:
+		powered = true
+		breaker.text = "BUS CLOSED"
+		breaker.modulate = Color("69efff")
+		var boot := create_tween()
+		boot.tween_property(lever,"position:y",1.449,.26)
+		boot.tween_property($Lighting/TableFill,"light_energy",1.46,.35)
+		for meter in meters:
+			boot.tween_callback(meter.show).set_delay(.055)
+		boot.tween_callback(schematic.show)
+	var readings := ["ORBITAL\n"+("DECAY" if bus.navigation_test else "STANDBY"),
+		"THRUST\n"+("FAULT" if bus.flight_test else "INHIBIT"),
+		"CH 0%d\n%s"%[bus.channel,"LINK LOST" if bus.transmitted else "RX"],
+		"CAM 0%d\nNO LIVE"%(bus.camera+3)]
+	for i in screens.size():
+		var screen: Label3D = screens.values()[i]
+		screen.text = readings[i]
+		screen.modulate = Color("7bf0ff")
+		var level: float = float(bus.allocated[2])/25.0 if i<2 else float(bus.allocated[1])/25.0
+		for j in 2:
+			meters[i*2+j].material_override.set_shader_parameter("level",level if i!=3 else 0.)
+	for i in 6:
+		zone_labels[i].modulate = Color("ff9d45") if bus.scanned and i in [2,3,5] else Color("80ecff")
+		zone_labels[i].font_size = 56 if bus.zone==i else 32
+
+func debris_pass():
+	var motion := create_tween()
+	motion.tween_method(func(x: float): pane.set_shader_parameter("fragment_x",x),-.98,.98,5.2)
+	motion.tween_callback(func(): pane.set_shader_parameter("fragment_x",5.0))
