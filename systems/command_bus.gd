@@ -38,9 +38,12 @@ func thrust_available() -> bool:
 
 func advance(dt: float):
 	if online:
+		var previous := trajectory()
 		# Unitless trend for the simulation. A diagnostic alone cannot correct drift.
 		var holding := thrust_available() and flight_test
 		drift = move_toward(drift,0.0 if holding else 1.0,dt*(.04 if holding else .002))
+		if trajectory()!=previous:
+			telemetry_changed.emit()
 
 func trajectory() -> String:
 	if thrust_available() and flight_test:
@@ -94,6 +97,11 @@ func objective() -> String:
 	if not clearance:
 		return "Read captain’s log   /   Command chair"
 	return "Engineering authorized   /   Room 03 pending development"
+
+func follow_up() -> String:
+	if transmitted and faults[Fault.ANTENNA]:
+		return "Deferred   /   Repair external antenna at EVA 06"
+	return ""
 
 func adjust(station: String, step: int):
 	match station:

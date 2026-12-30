@@ -349,19 +349,27 @@ func sync(bus):
 		for meter in meters:
 			boot.tween_callback(meter.show).set_delay(.055)
 		boot.tween_callback(schematic.show)
-	var readings := ["ORBITAL\n"+("DECAY" if bus.navigation_test else "STANDBY"),
-		"THRUST\n"+("FAULT" if bus.flight_test else "INHIBIT"),
-		"CH 0%d\n%s"%[bus.channel,"LINK LOST" if bus.transmitted else "RX"],
+	if not bus.faults[bus.Fault.REACTOR]:
+		$Lighting/TableFill.light_energy = 2.16
+	elif bus.scanned:
+		$Lighting/TableFill.light_energy = 1.46
+	var readings := ["ORBITAL\n"+(bus.trajectory() if bus.navigation_test else "STANDBY"),
+		"THRUST\n"+("READY" if bus.thrust_available() else "INHIBIT"),
+		"CH 0%d\n%s"%[bus.channel,"LINKED" if bus.linked else ("LINK LOST" if bus.transmitted else "RX")],
 		"CAM 0%d\nNO LIVE"%(bus.camera+3)]
 	for i in screens.size():
 		var screen: Label3D = screens.values()[i]
-		screen.text = readings[i]
-		screen.modulate = Color("7bf0ff")
-		var level: float = float(bus.allocated[2])/25.0 if i<2 else float(bus.allocated[1])/25.0
+		var load_index := 2 if i<2 else 1
+		var low: bool = i!=3 and bus.supplied(load_index)<bus.MINIMUM[load_index]
+		screen.text = "LOW\nPOWER" if low else readings[i]
+		screen.modulate = Color("ff9d45" if low else "7bf0ff")
+		var level: float = 0.0 if low else float(bus.supplied(load_index))/25.0
 		for j in 2:
 			meters[i*2+j].material_override.set_shader_parameter("level",level if i!=3 else 0.)
+	var failed := [false,false,bus.faults[bus.Fault.REACTOR],bus.faults[bus.Fault.RECYCLER],
+		false,bus.faults[bus.Fault.ANTENNA]]
 	for i in 6:
-		zone_labels[i].modulate = Color("ff9d45") if bus.scanned and i in [2,3,5] else Color("80ecff")
+		zone_labels[i].modulate = Color("ff9d45") if bus.scanned and failed[i] else Color("80ecff")
 		zone_labels[i].font_size = 56 if bus.zone==i else 32
 
 func debris_pass():

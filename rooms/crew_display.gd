@@ -118,6 +118,10 @@ func update(dt: float) -> void:
 		if gear.charge < 15:
 			wrist.text += "CELL LOW   /   [R] Replace pack\n"
 		wrist.text += bus.warning()+"\n\n"+goal+"\n\n"+"\n".join(items)+"\n\n[Tab] Lower"
+		if room.command.inside:
+			wrist.text = wrist.text.replace("01    /    SURVIVAL","02    /    COMMAND")
+		if not bus.command.follow_up().is_empty():
+			wrist.text += "\n"+bus.command.follow_up()
 	if mode == "" or mode == "bridge":
 		return
 	var contents: String = RECORDS.get(mode,"")

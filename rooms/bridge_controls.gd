@@ -19,6 +19,7 @@ func install(owner):
 	room = owner
 	bridge = room.get_node("CommandCenter")
 	state = room.bus.command
+	state.telemetry_changed.connect(sync_telemetry)
 	room.add_child(radio)
 	radio.volume_db = -6
 	var targets := {
@@ -37,6 +38,12 @@ func install(owner):
 	buttons.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	buttons.offset_bottom = -32
 	buttons.hide()
+
+func sync_telemetry():
+	bridge.sync(state)
+	if not station.is_empty():
+		feedback = "System state changed   /   Verify power distribution"
+		refresh()
 
 func update_location():
 	var here: bool = room.player.global_position.z >= 5.3
@@ -106,6 +113,8 @@ func close():
 func refresh():
 	room.display.readout.text = "O R B I T A L    /    02      •      "+NAMES[station].to_upper()
 	room.display.readout.text += "\n\n"+state.report(station)+"\n\n"+feedback+"\n\n[E] Close"
+	if station=="table" and state.scanned:
+		room.display.readout.text += "     •     "+room.bus.warning()
 	var requested := station+str(state.scanned)
 	if layout==requested:
 		return
@@ -160,7 +169,7 @@ func command(code: Key):
 		KEY_ENTER,KEY_KP_ENTER:
 			var first_scan: bool = not state.scanned
 			feedback = state.apply(station)
-			if station=="comms" and state.ready() and state.channel==6:
+			if station=="comms" and state.ready() and state.channel==6 and not state.linked:
 				radio.stream = preload("res://rooms/audio/relay.wav")
 				radio.play()
 			if first_scan and state.scanned:
