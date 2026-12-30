@@ -13,6 +13,7 @@ var sealed := false
 var released := false
 var equalizing := false
 var arrived := false
+var command := preload("res://systems/command_bus.gd").new()
 const TRANSIT_KPA := 95.0
 
 func powered() -> bool:
