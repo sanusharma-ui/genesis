@@ -54,13 +54,16 @@ func _ready() -> void:
 	sound.announce("wake")
 
 func _input(event: InputEvent) -> void:
-	if command.inside and player.controls_active and event is InputEventKey and event.keycode==KEY_V and event.pressed and not event.echo:
-		command.toggle_motion()
-		get_viewport().set_input_as_handled()
+	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if command.station != "" and event is InputEventKey and event.pressed and not event.echo:
+	if command.station != "":
 		command.command(event.keycode)
 		get_viewport().set_input_as_handled()
+	elif command.inside and player.controls_active and not event.get_modifiers_mask():
+		if event.keycode==KEY_V:
+			command.toggle_motion()
+		elif event.keycode==KEY_B:
+			command.toggle_graphics()
 
 # Temporary Room 02 shortcut. Remove this handler once the bridge is complete.
 func _unhandled_key_input(event: InputEvent) -> void:

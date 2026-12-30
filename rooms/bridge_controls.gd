@@ -17,11 +17,16 @@ var layout := ""
 var pending_pass := false
 var reduced_motion := false
 var monitor := SubViewport.new()
+var camera_tick := Timer.new()
+var economy := false
+var original_scale := 1.0
 var lens := Camera3D.new()
 var feed := TextureRect.new()
 
 func install(owner):
 	room = owner
+	original_scale = room.get_viewport().scaling_3d_scale
+	room.tree_exiting.connect(restore_scale)
 	bridge = room.get_node("CommandCenter")
 	state = room.bus.command
 	state.telemetry_changed.connect(sync_telemetry)
@@ -30,6 +35,9 @@ func install(owner):
 	monitor.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	monitor.gui_disable_input = true
 	room.add_child(monitor)
+	camera_tick.wait_time = 1.0/15
+	camera_tick.timeout.connect(render_camera)
+	room.add_child(camera_tick)
 	lens.cull_mask = 1
 	lens.fov = 78
 	monitor.add_child(lens)
@@ -67,9 +75,10 @@ func update_location():
 	var here: bool = room.player.global_position.z >= 5.3
 	if here != inside:
 		inside = here
+		update_scale()
 		room.player.steady_view = inside and reduced_motion
 		if inside:
-			room.display.notice("02   /   "+state.objective()+"     [V] Motion settings",6)
+			room.display.notice("02   /   "+state.objective()+"     [V] Motion    [B] Graphics",6)
 		else:
 			room.display.notice(room.display.objective())
 
@@ -77,6 +86,25 @@ func toggle_motion():
 	reduced_motion = not reduced_motion
 	room.player.steady_view = reduced_motion
 	var message := "Reduced motion and flashing   /   "+("ON" if reduced_motion else "OFF")
+	if station.is_empty():
+		room.display.notice(message)
+	else:
+		feedback = message
+		refresh()
+
+func restore_scale():
+	room.get_viewport().scaling_3d_scale = original_scale
+
+func update_scale():
+	room.get_viewport().scaling_3d_scale = original_scale*.78 if economy and inside else original_scale
+
+func toggle_graphics():
+	economy = not economy
+	bridge.get_node("Lighting/TableFill").shadow_enabled = not economy
+	update_scale()
+	monitor.size = Vector2i(288,162) if economy else Vector2i(448,252)
+	camera_tick.wait_time = 1.0/8 if economy else 1.0/15
+	var message := "Bridge graphics   /   "+("Low" if economy else "Standard")
 	if station.is_empty():
 		room.display.notice(message)
 	else:
@@ -127,10 +155,15 @@ func interact(id: String):
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			refresh()
 
+func render_camera():
+	if feed.visible:
+		monitor.render_target_update_mode = SubViewport.UPDATE_ONCE
+
 func update_camera():
 	var live: bool = station=="security" and state.camera>=2 and state.online
 	feed.visible = live
 	if not live:
+		camera_tick.stop()
 		monitor.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 	# Only one world camera renders, and only while its feed is open.
@@ -138,7 +171,8 @@ func update_camera():
 		lens.look_at_from_position(room.to_global(Vector3(2.9,2.46,2.09)),room.to_global(Vector3(0,1,-.44)))
 	else:
 		lens.look_at_from_position(bridge.to_global(Vector3(-3.37,2.78,3.84)),bridge.to_global(Vector3(0,1,-.64)))
-	monitor.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	render_camera()
+	camera_tick.start()
 
 func close():
 	radio.stop()
@@ -205,6 +239,9 @@ func command(code: Key):
 	match code:
 		KEY_V:
 			toggle_motion()
+			return
+		KEY_B:
+			toggle_graphics()
 			return
 		KEY_SPACE:
 			if station=="captain" and state.evidence:
